@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passenger C#/.NET IDE 展示站（非原版）</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans TC',sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:20px}
+.banner{background:#78350f;border:2px solid #f59e0b;color:#fef3c7;padding:14px 18px;border-radius:12px;font-weight:700}
+h1{font-size:2rem;margin:.6em 0 .2em}h2{margin-top:1.6em;border-bottom:2px solid #334155;padding-bottom:6px}
+a{color:#7dd3fc}.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;margin:14px 0}
+button{background:#2563eb;color:#fff;border:0;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:1rem;margin:4px}
+button:hover{background:#1d4ed8}button.ghost{background:#334155}button.on{background:#059669}
+input,textarea,select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:8px;width:100%;margin:4px 0;font-size:1rem}
+textarea{min-height:90px;font-family:ui-monospace,monospace}pre{background:#020617;padding:14px;border-radius:10px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #334155;padding:7px 10px;text-align:left;vertical-align:top}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.85em;font-weight:700;white-space:nowrap}
+.real{background:#065f46;color:#a7f3d0}.sub{background:#713f12;color:#fde68a}.mock{background:#581c87;color:#e9d5ff}.blocked{background:#7f1d1d;color:#fecaca}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+label{font-weight:700}.small{color:#94a3b8;font-size:.92em}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+</style></head><body><div class="wrap">
+<div class="banner">⚠️ 誠實標示：本站是依原版公開文件／README 規格重現的教學展示頁，<u>不是原版軟體</u>，沒有執行或安裝原版。標 🎭mock 的是假資料示範、⛔blocked 是瀏覽器單檔做不到的原版功能，請勿當成原版在跑。</div>
+<h1>Passenger C#/.NET IDE</h1>
+<p>免費開源 C#/.NET IDE：錄製式往回除錯、Hot Reload、剖析器、DB Deck 全內建。本頁演核心概念，資料皆 mock。</p>
+<p class="small">原版 repo：<a href="https://github.com/Zaneris/passenger" target="_blank" rel="noopener">https://github.com/Zaneris/passenger</a>　｜　星數約 約 0.26 萬（2,628）（2026-12-30 ledger 查證）　｜　覆蓋清單 共 25 項：✅真能操作 0、🟡子集 3、🎭mock示範 4、⛔blocked 18</p>
+
+<h2>✈️ IDE 操作台（畫面與資料是 mock，步進/查詢邏輯是真的）</h2>
+<div class="card"><h3>1) 錄製式除錯 Step Back（原版招牌功能）</h3>
+<p class="small">原版：程式一邊跑一邊錄，每個呼叫的值都記下來；停在任何一點（含未處理例外）都能往回走。本頁用編好的假錄影帶演：按 Step Back / Forward 走，左邊看目前呼叫、右邊看當時變數值。</p>
+<div class="row"><button onclick="step(-1)">⏮ Step Back</button><button onclick="step(1)">Step Forward ⏭</button><button class="ghost" onclick="hotReload()">🔥 Hot Reload：套用下方編輯</button></div>
+<div class="grid"><div><h4>呼叫堆疊 / Timeline</h4><pre id="stack"></pre></div>
+<div><h4>Locals 當時的值</h4><pre id="locals"></pre></div></div>
+<label>編輯器（改完按 Hot Reload，原版會把新碼塞進執行中的程式）</label>
+<textarea id="editor">decimal total = order.Items.Sum(i =&gt; i.Price * i.Quantity);
+return total * 1.05m; // 含稅 5%</textarea>
+<pre id="hr">（尚未 Hot Reload）</pre></div>
+<div class="card"><h3>2) DB Deck 資料庫查詢（mock 資料，真過濾）</h3>
+<label>簡化 SQL：SELECT * FROM Orders WHERE Total &gt; <input id="thresh" type="number" value="1000" style="width:120px;display:inline"> </label>
+<button onclick="query()">執行查詢</button><pre id="dbout"></pre></div>
+<div class="card"><h3>3) Profiler 效能剖析（mock 數據，真畫圖）</h3>
+<button onclick="profile()">跑一次 CPU Profile</button><div id="flame"></div><pre id="prof"></pre></div>
+<div class="card"><h3>白話講</h3><p>Passenger 是 2026-10 才出現的新 C#/.NET IDE（MIT 免費、無帳號無遙測，Windows/macOS/Linux），主打把通常要付費 IDE 才有的東西全內建：<b>往回走的除錯器</b>、Hot Reload、CPU/記憶體剖析、DB Deck 多種資料庫查詢編輯、XAML 即時預覽、覆蓋率與持續測試、容器/Aspire 除錯、Godot 遊戲支援，還能讓 AI agent（Claude Code/Codex/Copilot）透過 MCP 直接操作 IDE。本頁只能演概念——真 IDE 要裝桌面程式。</p></div>
+
+<h2>覆蓋清單（照原版 README 規格逐項盤點）</h2>
+<p class="small">共 25 項：✅真能操作 0、🟡子集 3、🎭mock示範 4、⛔blocked 18。分級定義：✅本頁 JS 真的算／真的跑；🟡只做其中一部分；🎭假資料演給你看流程；⛔需要原版桌面程式／.NET 執行環境，瀏覽器單檔做不到。</p>
+<table><tr><th>#</th><th>原版功能</th><th>分級</th><th>本頁做到什麼</th></tr><tr><td>1</td><td>Step back debugging 錄製式往回除錯</td><td><span class='badge mock'>🎭 mock示範</span></td><td>假錄影帶步進邏輯真做；真錄製需原版除錯器</td></tr><tr><td>2</td><td>Debugger：中斷點/條件/命中次數/例外中斷點</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需真 .NET 程序</td></tr><tr><td>3</td><td>Hot Reload 熱重載</td><td><span class='badge mock'>🎭 mock示範</span></td><td>按鈕演流程，未真改執行中程式</td></tr><tr><td>4</td><td>Smart Step Into / 回傳值顯示 / Snapshot points</td><td><span class='badge mock'>🎭 mock示範</span></td><td>以 Timeline 與 Locals 示意</td></tr><tr><td>5</td><td>多程式同時除錯</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需真程序</td></tr><tr><td>6</td><td>反編譯函式庫檢視</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需反編譯引擎（見 ILSpy 站概念）</td></tr><tr><td>7</td><td>CPU profiling（呼叫樹/火焰圖）</td><td><span class='badge mock'>🎭 mock示範</span></td><td>假百分比真畫長條圖</td></tr><tr><td>8</td><td>Memory profiling（Heap 快照比對）</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需真 Heap</td></tr><tr><td>9</td><td>DB Deck 多資料庫瀏覽/查詢/交易編輯</td><td><span class='badge sub'>🟡 子集</span></td><td>簡化 SQL 過濾真做，資料 mock；真連線未做</td></tr><tr><td>10</td><td>WinForms 設計器 / XAML 預覽（Avalonia/WPF/MAUI）</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需桌面 UI 渲染</td></tr><tr><td>11</td><td>Live Visual Tree / XAML Hot Reload</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需執行中的 App</td></tr><tr><td>12</td><td>Coverage 覆蓋率標記</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需真測試執行</td></tr><tr><td>13</td><td>Continuous testing 持續測試</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需真測試專案</td></tr><tr><td>14</td><td>AI agent 透過 MCP 操作 IDE</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需原版 IDE 本體</td></tr><tr><td>15</td><td>Live requests + SQL / N+1 標記</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需執行中的 Web App</td></tr><tr><td>16</td><td>EF Core migrations 輔助</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需 dotnet ef</td></tr><tr><td>17</td><td>容器 / Aspire 除錯與剖析</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需 Docker/Aspire 環境</td></tr><tr><td>18</td><td>Blazor WebAssembly 瀏覽器除錯</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需真 Blazor App</td></tr><tr><td>19</td><td>失敗測試截圖（Avalonia headless）</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需真測試執行</td></tr><tr><td>20</td><td>Local History / 三方合併</td><td><span class='badge blocked'>⛔ blocked</span></td><td>本頁未做版本歷史</td></tr><tr><td>21</td><td>Godot 4 C#/GDScript 支援</td><td><span class='badge blocked'>⛔ blocked</span></td><td>需 Godot 專案</td></tr><tr><td>22</td><td>.NET 11 / C# 15 支援</td><td><span class='badge blocked'>⛔ blocked</span></td><td>語言支援需原版編譯器</td></tr><tr><td>23</td><td>多語系介面（英+十種語言）</td><td><span class='badge sub'>🟡 子集</span></td><td>本頁繁中白話，非原版語系包</td></tr><tr><td>24</td><td>鍵盤配置（VS/VS Code/IntelliJ）</td><td><span class='badge blocked'>⛔ blocked</span></td><td>本頁無快捷鍵系統</td></tr><tr><td>25</td><td>免費 MIT、無帳號無遙測</td><td><span class='badge sub'>🟡 子集</span></td><td>文件事實說明，非功能操作</td></tr></table>
+<p class="small">想用真的：去原版 repo 下載／安裝。本頁只幫你先看懂它在幹嘛、核心概念怎麼運作。</p>
+</div><script>
+const TRACE=[
+{call:"Program.Main()",locals:{args:"[]"},note:"程式啟動"},
+{call:"OrderService.CalculateTotal(order)",locals:{order:"Order#42",items:3},note:"進入計算"},
+{call:"OrderItem.Price 讀取 ×3",locals:{prices:"[500, 300, 200]"},note:"逐項讀價"},
+{call:"total 累加完成",locals:{total:1000},note:"小計 1000"},
+{call:"套稅率 1.05",locals:{total:1000,taxed:1050},note:"含稅 1050"},
+{call:"Save(order) → Repository.Insert",locals:{order:"Order#42",total:1050},note:"寫入資料庫"},
+{call:"💥 InvalidOperationException: 連線已關閉",locals:{conn:"Closed"},note:"未處理例外停在這——原版可從這裡 Step Back"},
+];
+let pos=TRACE.length-1;
+function drawTrace(){
+ document.getElementById("stack").textContent=TRACE.map((t,i)=>(i===pos?"▶ ":"  ")+(i+1)+". "+t.call).join("\n");
+ const t=TRACE[pos];
+ document.getElementById("locals").textContent=Object.entries(t.locals).map(([k,v])=>k+" = "+v).join("\n")+"\n— "+t.note;
+}
+function step(d){pos=Math.min(TRACE.length-1,Math.max(0,pos+d));drawTrace();}
+function hotReload(){
+ const code=document.getElementById("editor").value;
+ document.getElementById("hr").textContent="🔥 Hot Reload（mock）：新程式碼已套用到執行中程式，不用重啟。\n目前編輯內容 "+code.length+" 字元。\n（原版若套用不了會在 Problems 列原因並預設重啟程式）";
+}
+const ORDERS=[{id:41,user:"小明",total:350},{id:42,user:"BB",total:1050},{id:43,user:"阿花",total:2680},{id:44,user:"大雄",total:99},{id:45,user:"靜香",total:15000}];
+function query(){
+ const th=+document.getElementById("thresh").value;
+ const rows=ORDERS.filter(o=>o.total>th);
+ document.getElementById("dbout").textContent="SELECT * FROM Orders WHERE Total > "+th+"  （mock 資料表，真過濾）\n"+
+  (rows.length?rows.map(o=>"#"+o.id+"  "+o.user+"  NT$"+o.total).join("\n"):"（0 列）")+"\n共 "+rows.length+" 列";
+}
+function profile(){
+ const data=[["CalculateTotal",42],["Repository.Insert (SQL)",35],["JSON 序列化",13],["Log.Information",6],["其他",4]];
+ document.getElementById("flame").innerHTML=data.map(([n,p])=>"<div style='background:#2563eb;margin:3px 0;padding:4px 8px;border-radius:6px;width:"+p+"%'>"+n+" "+p+"%</div>").join("");
+ document.getElementById("prof").textContent="（mock 數據）原版有呼叫樹、火焰圖、Heap 快照比對；本頁只演長條圖概念。";
+}
+drawTrace();query();
+</script></body></html>
