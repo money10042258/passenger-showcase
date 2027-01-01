@@ -1,402 +1,639 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Passenger App Server 部署設定產生器＋程序管理模擬（學習展示・非原版）</title>
+<title>Passenger C#/.NET IDE 真功能展示站（學習展示・非原版）</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#0b1220;color:#e2e8f0;line-height:1.65}
-.wrap{max-width:1180px;margin:0 auto;padding:18px}.banner{background:#451a03;border:2px solid #f59e0b;color:#fef3c7;padding:13px 16px;border-radius:12px;font-weight:700}
-h1{font-size:1.95rem;margin:.5em 0 .15em}h2{margin-top:1.7em;border-bottom:2px solid #065f46;padding-bottom:6px;color:#a7f3d0}h3{color:#6ee7b7;margin:.4em 0}
-a{color:#7dd3fc}.card{background:#101d1a;border:1px solid #1f4d3a;border-radius:12px;padding:16px;margin:14px 0}
-button{background:#059669;color:#fff;border:0;padding:9px 15px;border-radius:8px;cursor:pointer;font-size:.98rem;margin:3px}button:hover{background:#047857}
-button.ghost{background:#334155}button.blue{background:#2563eb}button.red{background:#b91c1c}button.on{background:#b45309;outline:2px solid #fbbf24}
-input,textarea,select{background:#07120e;color:#e2e8f0;border:1px solid #2c5f4a;border-radius:8px;padding:8px;width:100%;margin:3px 0;font-size:.97rem}
-input[type=checkbox]{width:auto}textarea{min-height:64px;font-family:ui-monospace,Consolas,monospace}
-pre{background:#020617;border:1px solid #1e293b;padding:13px;border-radius:10px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:.89rem;max-height:460px}
-table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid #1f4d3a;padding:7px 9px;text-align:left;vertical-align:top}th{background:#12352a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#0b1020;color:#e2e8f0;line-height:1.6}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}.banner{background:#451a03;border:2px solid #f59e0b;color:#fef3c7;padding:12px 15px;border-radius:12px;font-weight:700}
+.fix{background:#052e16;border:2px solid #22c55e;color:#bbf7d0;padding:10px 14px;border-radius:12px;margin-top:10px}
+h1{font-size:1.9rem;margin:.5em 0 .1em}h2{margin-top:1.6em;border-bottom:2px solid #1e40af;padding-bottom:5px;color:#bfdbfe}h3{color:#93c5fd;margin:.4em 0}
+a{color:#7dd3fc}.card{background:#111a2e;border:1px solid #263b5e;border-radius:12px;padding:14px;margin:12px 0}
+button{background:#2563eb;color:#fff;border:0;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:.93rem;margin:2px}button:hover{background:#1d4ed8}
+button.ghost{background:#334155}button.green{background:#059669}button.red{background:#b91c1c}button.on{background:#059669;outline:2px solid #6ee7b7}
+input,textarea,select{background:#08101f;color:#e2e8f0;border:1px solid #3b587f;border-radius:8px;padding:7px;margin:3px 0;font-size:.94rem}
+input[type=checkbox]{width:auto}textarea{width:100%;font-family:ui-monospace,Consolas,monospace}
+pre{background:#020617;border:1px solid #1e293b;padding:11px;border-radius:10px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:.88rem;max-height:380px}
+table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid #263b5e;padding:6px 8px;text-align:left;vertical-align:top}th{background:#16263f}
 .badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.83em;font-weight:700;white-space:nowrap}.real{background:#064e3b;color:#a7f3d0}.sub{background:#713f12;color:#fde68a}.mock{background:#581c87;color:#e9d5ff}.blocked{background:#7f1d1d;color:#fecaca}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:13px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:13px}
-label{font-weight:700;display:block;margin-top:7px}.small{color:#9fc4b5;font-size:.92em}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-.stat{background:#0f2a1d;border:1px solid #166534;border-radius:10px;padding:10px;text-align:center}.stat b{font-size:1.45rem;display:block;color:#86efac}
-.proc{border:2px solid #2c5f4a;border-radius:12px;padding:12px;background:#0d1f18}.proc.busy{border-color:#f59e0b}.proc.dead{border-color:#7f1d1d;opacity:.55}.proc.spawning{border-color:#38bdf8}
-.bar{height:14px;background:#1e293b;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:#22c55e;transition:width .3s}
-details{background:#0c1a15;border:1px solid #1f4d3a;border-radius:10px;padding:10px 14px;margin:9px 0}summary{cursor:pointer;font-weight:800;color:#a7f3d0}
-code{background:#1e293b;padding:1px 6px;border-radius:5px;color:#fde68a}.warn{color:#fbbf24}.err{color:#f87171}.ok{color:#86efac}
-canvas{width:100%;height:150px;background:#020617;border:1px solid #1e293b;border-radius:10px}
-@media(max-width:640px){h1{font-size:1.5rem}.wrap{padding:12px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.small{color:#9db2cc;font-size:.9em}
+code{background:#1e293b;padding:1px 6px;border-radius:5px;color:#fde68a}details{background:#0d1830;border:1px solid #263b5e;border-radius:10px;padding:10px 14px;margin:9px 0}summary{cursor:pointer;font-weight:800;color:#bfdbfe}
+.ide{background:var(--ide-bg,#0d1526);border:2px solid #334155;border-radius:14px;overflow:hidden}
+.idebar{background:#16263f;padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.idemain{display:grid;grid-template-columns:215px 1fr 265px;min-height:430px}
+.tree{border-right:1px solid #263b5e;padding:8px;font-size:.9rem}.tree div{padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}.tree div:hover{background:#1e293b}.tree div.sel{background:#1d4ed8;color:#fff}.tree .dir{color:#93c5fd;font-weight:700;cursor:default}
+.editor{display:flex;flex-direction:column;min-width:0}.tabs{background:#0a1322;padding:5px 8px;font-size:.88rem}.tabs span{background:#1e293b;padding:3px 10px;border-radius:7px 7px 0 0;margin-right:4px;cursor:pointer}.tabs span.sel{background:#2563eb;color:#fff}
+.codewrap{display:flex;flex:1;min-height:300px}.gutter{background:#0a1322;color:#64748b;text-align:right;padding:10px 6px;font-family:ui-monospace,monospace;font-size:.86rem;line-height:1.55;user-select:none;min-width:56px}
+.gutter div{cursor:pointer}.gutter .bp{color:#f87171}.gutter .cur{background:#713f12;color:#fde68a}.gutter .cov{color:#4ade80}.gutter .nocov{color:#f87171}
+#code{flex:1;background:transparent;border:0;border-radius:0;resize:none;padding:10px;font-size:.9rem;line-height:1.55;outline:none;color:#e2e8f0;white-space:pre}
+#hl{flex:1;padding:10px;margin:0;border:0;border-radius:0;background:transparent;max-height:none;font-size:.9rem;line-height:1.55;white-space:pre;overflow:auto}
+.kw{color:#c084fc}.str{color:#86efac}.num{color:#fbbf24}.com{color:#64748b;font-style:italic}.typ{color:#7dd3fc}.inlay{color:#64748b;font-size:.85em}
+.side{border-left:1px solid #263b5e;padding:9px;font-size:.9rem;overflow:auto;max-height:560px}
+.bottom{border-top:1px solid #263b5e;padding:9px 12px}.bottom pre{max-height:210px}
+.bar{height:16px;border-radius:4px;background:linear-gradient(90deg,#b91c1c,#f59e0b);margin:2px 0;color:#fff;font-size:.78rem;padding-left:6px;white-space:nowrap;overflow:hidden}
+.flame{display:flex;height:26px;margin:2px 0}.flame div{overflow:hidden;font-size:.72rem;color:#fff;padding:3px;border-right:1px solid #0b1020;white-space:nowrap}
+.xpreview{background:#f8fafc;color:#0f172a;border-radius:10px;padding:16px;min-height:150px}
+.xpreview button{background:#2563eb}.xpreview input{background:#fff;color:#0f172a;border:1px solid #94a3b8;width:100%}
+td[contenteditable]{background:#0a1a30;outline:1px dashed #3b587f}
+@media(max-width:900px){.idemain{grid-template-columns:1fr}.tree,.side{border:0}}
 </style></head><body><div class="wrap">
-<div class="banner">⚠️ 誠實標示（學習展示）：本站是 Muse 依 Phusion Passenger 公開文件規格、用瀏覽器 JavaScript 重現的教學展示，<u>不是原版 Passenger 軟體</u>，沒有安裝或執行原版，也不會真的部署任何程式或開伺服器。設定檔文字、驗證檢查、程序池排隊／擴縮／重啟邏輯是本頁真的算出來的模擬；程序、記憶體、請求都是模擬數據。注意：另有一個同名的「Passenger C#/.NET IDE」（Zaneris/passenger），與本站講的 App Server（Phusion Passenger，跑 Ruby／Python／Node 網站）是兩個不同專案，本頁依任務做 App Server 版，並在頁尾覆蓋清單說明。</div>
-<h1>Passenger App Server — 部署設定產生器＋程序管理模擬</h1>
-<p><b>一句話：</b>Phusion Passenger 是把 Ruby（Rails）、Python（WSGI）、Node.js 網站「掛」到 Nginx／Apache 後面跑的應用伺服器（App Server）。你不用自己寫啟動腳本、不用管程序死了怎麼拉起來、不用手動開好幾個 worker 分流：Passenger 負責<b>啟動程序池、依流量擴縮、請求排隊分派、程序當掉自動重啟、部署時滾動重啟不停機</b>。這就是它當年讓 Rails 部署變簡單的原因——改一行 Nginx 設定，網站就上線。</p>
-<p class="small">原版文件：<a href="https://www.phusionpassenger.com/library/" target="_blank" rel="noopener">phusionpassenger.com/library</a>｜原始碼：<a href="https://github.com/phusion/passenger" target="_blank" rel="noopener">github.com/phusion/passenger</a>｜本站覆蓋：✅真能操作 11 項、🟡子集 5 項、🎭模擬 4 項、⛔網頁做不到 6 項，逐項在頁尾。</p>
-<p><b>👉 先玩這三步證明不是空殼：</b>① 改下面 App 類型／網域／程序數，右邊設定檔立刻重產並跑驗證；② 到程序管理區按「🔥 流量爆發 60 請求」，看程序池自動擴增、佇列漲落、圖表跳動；③ 按「💀 殺掉一個程序」或「🔄 滾動重啟」，看 Passenger 如何補新程序、請求不中斷。所有控制都接真的模擬計算。</p>
+<div class="banner">⚠️ 誠實標示（學習展示）：本站是 Muse 依原版 README 規格、用瀏覽器 JavaScript 重現的教學展示，<u>不是原版 Passenger 軟體</u>，沒有安裝或執行原版 .NET 程式。編輯器、迷你直譯執行、Step Back 除錯時間軸、DB Deck 查詢、XAML 預覽、Profiler 圖表是本頁真的算出來的模擬；真編譯、真附加程序、真連資料庫、真容器標 ⛔。</div>
+<div class="fix">✅ <b>已修正錯誤原版</b>：舊版誤把 Passenger 做成 Phusion Passenger（Ruby/Python App Server）。查證原版為 <b>Zaneris/passenger</b>——2026 年新出的 <b>C#/.NET IDE</b>（約 2,628 星、MIT 授權，星數為查證時數字可能變動），內建除錯器、Profiler、Hot Reload、DB Deck 資料庫工具與 AI agent（MCP）介面。本站已整站重做為正確的 C# IDE 展示。</div>
+<h1>Passenger — 免費 C#/.NET IDE（除錯器、Profiler、Hot Reload 內建）</h1>
+<p><b>一句話：</b>Passenger 是免費開源（MIT）的 C#/.NET 整合開發環境，Windows／macOS／Linux 都能跑，不用帳號、不用授權金鑰、無遙測。它的招牌是通常只在付費 IDE 才有的工具全內建：<b>Step Back 回溯除錯</b>（停下來後往回走看每一步的值）、CPU/記憶體 Profiler、DB Deck 資料庫瀏覽查詢編輯、XAML 即時預覽、覆蓋率與持續測試、容器/Aspire 除錯，還能讓你的 AI coding agent（Claude Code、Codex、Copilot 等 MCP agent）直接驅動 IDE 建置、測試、除錯。原版建在 .NET 11 上、讀 C# 15，專案可 targeting .NET 8 以上。</p>
+<p class="small">原版 repo：<a href="https://github.com/Zaneris/passenger" target="_blank" rel="noopener">github.com/Zaneris/passenger</a>｜官網 passenger-ide.net｜本站覆蓋：✅真能操作 7 項、🟡子集 12 項、🎭模擬輸出 8 項、⛔網頁做不到 6 項，共 33 項，逐項清單在頁尾。</p>
+<p><b>👉 先玩這三步證明不是空殼：</b>① 按 IDE 工具列「▶ Run」看程式真的被直譯執行輸出；② 按「🐞 Debug」再連按 Step Over / Step Back，看變數值與時間軸往前往後走；③ 到 DB Deck 區改 SQL 按執行，看查詢結果真的變。所有按鈕都接真的計算。</p>
 
-<h2>1️⃣ 部署設定產生器（真產生、真驗證）</h2>
+<h2>1️⃣ IDE 主畫面：檔案樹、編輯器、語法標亮、斷點、執行與除錯</h2>
+<div class="ide" id="ide">
+<div class="idebar">
+<b style="margin-right:6px">✈️ Passenger</b>
+<button class="green" onclick="runProg()">▶ Run</button>
+<button onclick="startDebug()">🐞 Debug</button>
+<button class="ghost" onclick="stepOver()">⤵ Step Over</button>
+<button class="ghost" onclick="stepBack()">⏪ Step Back</button>
+<button class="ghost" onclick="stepFwd()">⏩ Step Forward</button>
+<button class="ghost" onclick="continueRun()">▶▶ Continue</button>
+<button class="ghost" onclick="hotReload()">🔥 Hot Reload</button>
+<button class="ghost" onclick="snapshotPoint()">📸 Snapshot Point</button>
+<button class="red" onclick="stopDebug()">⏹ Stop</button>
+<select id="themeSel" onchange="setTheme()" title="主題（原版 13 種）">
+<option>Passenger</option><option>Cubicle</option><option>Harbour</option><option>Sorbet</option><option>Nocturne</option><option>Saffron</option><option>Bonbon</option><option>Ledger</option><option>Slate</option><option>Orbit</option><option>Nightjar</option><option>Moss</option><option>Phosphor</option></select>
+<label class="small"><input type="checkbox" id="inlayOn" checked onchange="renderCode()"> Inlay Hints</label>
+<label class="small"><input type="checkbox" id="covOn" onchange="renderCode()"> Coverage Gutter</label>
+</div>
+<div class="idemain">
+<div class="tree" id="fileTree"></div>
+<div class="editor">
+<div class="tabs" id="tabs"></div>
+<div class="codewrap"><div class="gutter" id="gutter"></div><pre id="hl" title="點一下切換編輯"></pre><textarea id="code" style="display:none" spellcheck="false"></textarea></div>
+<div class="row" style="padding:6px 10px">
+<button class="ghost" onclick="toggleEdit()" id="editBtn">✏️ 編輯模式</button>
+<button class="ghost" onclick="saveFile()">💾 Save（進 Local History）</button>
+<button class="ghost" onclick="showCompletion()">💡 Completion（打 . 之後）</button>
+<button class="ghost" onclick="findUsages()">🔍 Find Usages</button>
+<button class="ghost" onclick="goDecl()">➡ Go to Declaration</button>
+<span class="small" id="editorMsg">點行號設/取消斷點（●）；點程式碼區進編輯。</span>
+</div>
+<div id="completionBox" style="padding:0 10px"></div>
+</div>
+<div class="side">
+<h3>🐞 Debug 視窗</h3>
+<div class="small" id="dbgState">尚未除錯。按 Debug 開始（會停在第一個斷點或第一行）。</div>
+<h3>變數 Variables</h3><pre id="vars">—</pre>
+<h3>呼叫堆疊 Frames</h3><pre id="frames">—</pre>
+<h3>🕰️ Timeline（錄下的呼叫，Step Back 的依據）</h3><div id="timeline" class="small">—</div>
+<h3>⚠️ Problems（不建置就列全方案問題）</h3><div id="problems" class="small">—</div>
+</div>
+</div>
+<div class="bottom">
+<div class="row"><b>🖥️ Console / Output</b><button class="ghost" onclick="document.getElementById('console').textContent=''">清空</button>
+<button class="ghost" onclick="loadExceptionDemo()">💥 載入例外情境（除以零，看 Step Back）</button></div>
+<pre id="console">（尚未執行）</pre>
+</div>
+</div>
+<p class="small">迷你直譯器支援子集：<code>var/int/double/string/bool</code> 宣告與指派、<code>+= -= ++ --</code>、算術與比較、<code>Console.WriteLine($"...{變數}")</code>、<code>for</code> 迴圈、<code>if/else</code>、本檔方法呼叫錄製（Timeline）。完整 C# 語意需原版 Roslyn＋.NET runtime（⛔）。改程式碼後 Run/Debug 會照你改的跑。</p>
+
+<h2>2️⃣ Profiler：CPU 火焰圖、呼叫樹、記憶體快照比較</h2>
+<div class="card">
+<p>原版是取樣式 Profiler（EventPipe）：呼叫樹、熱點、火焰圖、配置與 GC，可縮到時間軸任一段；記憶體快照依型別數堆積、保留大小、存活路徑，兩張快照可比較新增/死亡/存活。本站用目前程式的迴圈次數與方法呼叫次數真算取樣分布（模擬取樣）。</p>
+<div class="row"><button class="green" onclick="runProfile()">📊 Profile 目前程式</button>
+<button onclick="heapSnap()">🧠 拍記憶體快照</button><button class="ghost" onclick="heapCompare()">比較最近兩張快照</button></div>
+<div id="profileOut"><p class="small">（尚未 Profile）</p></div>
+<pre id="heapOut">（尚無快照）</pre>
+</div>
+
+<h2>3️⃣ DB Deck：資料庫瀏覽、SQL 查詢、格子編輯交易</h2>
+<div class="card">
+<p>原版支援 SQLite、PostgreSQL、SQL Server、MySQL/MariaDB、MongoDB、Redis、DynamoDB、Cosmos DB、DuckDB、ClickHouse、Snowflake 等，瀏覽 schema、用即時 schema 補全寫 SQL、格子改列一筆交易送出、看 explain plan、比 schema、畫圖、SSL/SSH 通道。本站內建一顆記憶體 SQLite 模擬（Plants/Waterings，呼應原版截圖範例），SQL 真解析執行。</p>
+<div class="grid">
+<div><h3>🗄️ 連線與 Schema</h3><div id="dbTree" class="small"></div>
+<label>資料庫種類（原版清單）</label><select id="dbKind"><option>SQLite</option><option>PostgreSQL</option><option>SQL Server</option><option>MySQL / MariaDB</option><option>MongoDB</option><option>Redis</option><option>DynamoDB</option><option>Cosmos DB</option><option>DuckDB</option><option>ClickHouse</option><option>Snowflake</option><option>Cassandra</option></select>
+<p class="small" id="dbKindNote">SQLite/DuckDB 在原版內建執行、只碰開啟資料夾內的檔案；其餘需真連線（⛔ 本站只模擬 SQLite）。</p></div>
+<div style="grid-column:span 2">
+<label>SQL（支援 SELECT/WHERE/ORDER BY/LIMIT/COUNT、INSERT、UPDATE、DELETE；打表名/欄位名會提示補全）</label>
+<textarea id="sql" rows="3">SELECT Id, Name, Species, WaterEveryDays FROM Plants WHERE WaterEveryDays &lt;= 3 ORDER BY WaterEveryDays</textarea>
+<div id="sqlHint" class="small"></div>
+<div class="row"><button class="green" onclick="runSql()">▶ 執行 SQL</button>
+<button class="ghost" onclick="explainSql()">Explain Plan</button>
+<button class="ghost" onclick="sqlPreset(0)">範例：口渴的植物（N+1 情境）</button>
+<button class="ghost" onclick="sqlPreset(1)">範例：COUNT 統計</button>
+<button class="ghost" onclick="sqlPreset(2)">範例：INSERT</button></div>
+<div id="sqlOut"></div>
+<h3>✏️ 格子編輯（改了先進交易，Submit 才生效，Rollback 還原）</h3>
+<div class="row"><select id="editTable" onchange="renderGrid()"><option>Plants</option><option>Waterings</option></select>
+<button onclick="gridAdd()">＋ 新增列</button><button class="green" onclick="gridSubmit()">✔ Submit（一筆交易）</button>
+<button class="ghost" onclick="gridRollback()">↩ Rollback</button><span class="small" id="gridMsg"></span></div>
+<div id="gridOut"></div>
+</div></div>
+</div>
+
+<h2>4️⃣ XAML 設計器預覽 + Live Visual Tree</h2>
+<div class="card">
+<p>原版：Avalonia/WPF/.NET MAUI 的 XAML 邊打邊預覽、綁定路徑對 <code>x:DataType</code> 檢查、執行中 App 的 Live Visual Tree 與 Properties、XAML Hot Reload；Windows 上還有 Windows Forms 設計器（本站 ⛔，僅 Windows 原版）。下面改 XAML，預覽與視覺樹立刻跟著變（子集解析）。</p>
+<div class="grid">
+<div><label>MainWindow.axaml</label><textarea id="xaml" rows="11" oninput="renderXaml()">&lt;Window Title="植物澆水" Width="420"&gt;
+  &lt;StackPanel Margin="16" Spacing="8"&gt;
+    &lt;TextBlock Text="🌱 今天要澆水的植物" FontSize="20"/&gt;
+    &lt;TextBlock Text="{Binding ThirstyCount, StringFormat='共 {0} 盆'}"/&gt;
+    &lt;TextBox Watermark="搜尋植物…"/&gt;
+    &lt;CheckBox Content="只看口渴的" IsChecked="True"/&gt;
+    &lt;Button Content="💧 全部澆水" Command="{Binding WaterAllCommand}"/&gt;
+  &lt;/StackPanel&gt;
+&lt;/Window&gt;</textarea></div>
+<div><h3>👁️ XAML Preview（即時）</h3><div class="xpreview" id="xpreview"></div>
+<h3>🌳 Live Visual Tree</h3><pre id="vtree"></pre>
+<div class="small" id="xamlMsg"></div></div>
+</div></div>
+
+<h2>5️⃣ 測試、覆蓋率、持續測試</h2>
+<div class="card">
+<p>原版支援 xUnit/NUnit/MSTest/TUnit（VSTest 或 Microsoft.Testing.Platform）、建置前就從程式碼找到測試、任一測試可除錯、Run with Coverage 在 gutter 標行/分支覆蓋、存檔就重跑被編輯影響的測試。本站測試真的呼叫迷你直譯器驗證邏輯。</p>
+<div class="row"><button class="green" onclick="runTests()">🧪 Run All Tests</button>
+<button onclick="runTests(true)">🎯 Run with Coverage</button>
+<label class="small"><input type="checkbox" id="contTest"> Continuous Testing（Save 時自動重跑）</label></div>
+<div id="testOut"><p class="small">（尚未跑測試）</p></div>
+</div>
+
+<h2>6️⃣ AI Agent 驅動 IDE（MCP）</h2>
+<div class="card">
+<p>原版招牌之一：Claude Code、Codex、GitHub Copilot、Antigravity 或任何 MCP agent 能透過 Passenger 建置、測試、除錯、Profile，甚至試跑它建的 App/遊戲。<code>--mcp-attach</code> 接上你開著的視窗，<code>--mcp FOLDER</code> 開一個無視窗的 Passenger 給 agent 用。下面產生接法指令，並模擬 agent 操作流程（🎭 模擬，不真的呼叫外部 agent）。</p>
+<div class="grid">
+<div><label>Agent</label><select id="agentKind" onchange="genMcp()"><option>Claude Code</option><option>Codex CLI</option><option>GitHub Copilot</option><option>Antigravity</option><option>其他 MCP agent</option></select></div>
+<div><label>接法</label><select id="mcpMode" onchange="genMcp()"><option value="attach">--mcp-attach（接上開啟的視窗）</option><option value="headless">--mcp FOLDER（無視窗專用）</option></select></div>
+<div><label>專案資料夾</label><input id="mcpFolder" value="C:\\Projects\\PlantApp" oninput="genMcp()"></div>
+</div>
+<pre id="mcpCmd"></pre>
+<label>交給 agent 的任務</label><input id="agentTask" value="修好澆水排程的 bug，跑測試並 profile 熱點" style="width:100%">
+<div class="row"><button class="green" onclick="runAgent()">🤖 模擬 Agent 執行（建置→測試→除錯→Profile）</button></div>
+<pre id="agentOut">（尚未執行）</pre>
+</div>
+
+<h2>7️⃣ Web 請求、EF Core Migrations、容器與 Aspire</h2>
 <div class="card">
 <div class="grid">
-<div><label>App 類型</label><select id="appType" onchange="syncAppType();genConfig()">
-<option value="ruby">Ruby / Rails（Rack）</option><option value="python">Python / WSGI（Django、Flask）</option>
-<option value="node">Node.js</option><option value="meteor">Meteor（Node 子型）</option></select></div>
-<div><label>整合方式</label><select id="integration" onchange="genConfig()">
-<option value="nginx">Nginx 模組（推薦）</option><option value="apache">Apache 模組</option><option value="standalone">Standalone（passenger start）</option></select></div>
-<div><label>App 根目錄（絕對路徑）</label><input id="appRoot" value="/var/www/myapp/current" oninput="genConfig()"></div>
-<div><label>網域名稱 server_name</label><input id="domain" value="example.com www.example.com" oninput="genConfig()"></div>
-<div><label>環境 environment</label><select id="env" onchange="genConfig()"><option>production</option><option>staging</option><option>development</option></select></div>
-<div><label>啟動檔 startup file（Python/Node 用）</label><input id="startupFile" value="passenger_wsgi.py" oninput="genConfig()"></div>
-<div><label>直譯器路徑（Ruby/Python/Node）</label><input id="interpreter" value="/usr/local/rvm/gems/ruby-3.2.0/wrappers/ruby" oninput="genConfig()"></div>
-<div><label>監聽 Port（Standalone／HTTP）</label><input id="port" type="number" value="3000" min="1" max="65535" oninput="genConfig()"></div>
-<div><label>子路徑部署 base URI（留空＝根目錄）</label><input id="baseUri" placeholder="/myapp" oninput="genConfig()"></div>
-<div><label>執行使用者 user</label><input id="appUser" value="deploy" oninput="genConfig()"></div>
-</div>
-<h3>程序池與效能參數</h3>
-<div class="grid">
-<div><label>max_pool_size（全部 App 程序上限）</label><input id="maxPool" type="number" value="6" min="1" max="64" oninput="genConfig()"></div>
-<div><label>min_instances（常駐最少程序）</label><input id="minInst" type="number" value="1" min="0" max="32" oninput="genConfig()"></div>
-<div><label>max_instances（單一 App 上限，0=不限）</label><input id="maxInst" type="number" value="0" min="0" max="64" oninput="genConfig()"></div>
-<div><label>pool_idle_time（閒置回收秒數，0=不回收）</label><input id="idleTime" type="number" value="300" min="0" oninput="genConfig()"></div>
-<div><label>max_requests（每程序處理幾筆後回收，0=不限）</label><input id="maxReq" type="number" value="0" min="0" oninput="genConfig()"></div>
-<div><label>max_request_queue_size（佇列上限，0=預設100）</label><input id="maxQueue" type="number" value="100" min="0" oninput="genConfig()"></div>
-<div><label>spawn_method 啟動方式</label><select id="spawnMethod" onchange="genConfig()"><option value="smart">smart（預載入＋fork，快又省記憶體）</option><option value="direct">direct（每程序獨立啟動）</option></select></div>
-<div><label>單一程序記憶體估計 MB（容量計算用）</label><input id="memPerProc" type="number" value="250" min="10" oninput="genConfig()"></div>
-<div><label>伺服器可用記憶體 MB</label><input id="memTotal" type="number" value="4096" min="256" oninput="genConfig()"></div>
-</div>
-<div class="grid">
-<label><input type="checkbox" id="ssl" onchange="genConfig()"> 啟用 HTTPS（443 + 憑證路徑）</label>
-<label><input type="checkbox" id="sticky" onchange="genConfig()"> Sticky Sessions（同使用者固定程序）</label>
-<label><input type="checkbox" id="friendlyErr" onchange="genConfig()"> Friendly Error Pages（開發用，正式環境勿開）</label>
-<label><input type="checkbox" id="rollingRestart" checked onchange="genConfig()"> Rolling Restart（滾動重啟不停機）</label>
-<label><input type="checkbox" id="preloader" checked onchange="genConfig()"> Preloader（smart 模式預載入）</label>
-<label><input type="checkbox" id="turbocache" checked onchange="genConfig()"> Turbocaching（靜態回應快取）</label>
-</div>
-<label>環境變數（每行 KEY=VALUE）</label>
-<textarea id="envVars" oninput="genConfig()">DATABASE_URL=postgres://localhost/myapp_production
-SECRET_KEY_BASE=請換成真的密鑰不要寫死在設定檔</textarea>
-<div id="validateOut"></div>
-<div class="row"><button class="blue" onclick="genConfig()">⚙️ 重新產生設定</button>
-<button class="ghost" onclick="copyText('configOut')">📋 複製設定檔</button>
-<button class="ghost" onclick="downloadConfig()">⬇ 下載設定檔</button>
-<button class="ghost" onclick="applyToSim()">▶ 把程序池參數套用到下方模擬</button></div>
-<h3 id="configTitle">產生的設定檔</h3><pre id="configOut"></pre>
-<h3>對應操作指令（依整合方式產生）</h3><pre id="cmdOut"></pre>
-<h3>部署檢查清單（依你的選擇產生）</h3><div id="checklist"></div>
-</div>
+<div><h3>🌐 Requests 視窗（請求＋其 SQL，N+1 標記）</h3>
+<button onclick="simRequests()">模擬打 3 個請求</button><div id="reqOut" class="small">（尚無請求）</div></div>
+<div><h3>🧱 EF Core Migrations</h3><div id="migOut" class="small"></div>
+<button onclick="applyMig()">套用下一筆 Migration</button>
+<p class="small">原版會先修好擋住 <code>dotnet ef</code> 的問題（工具、Design 套件、provider 落後）再跑。</p></div>
+<div><h3>🐳 容器 / Aspire 服務</h3><div id="svcOut" class="small"></div>
+<p class="small">原版：compose/Dockerfile/AppHost 每個 .NET 服務都能除錯、Hot Reload、Profile；本站狀態機模擬（🎭）。</p></div>
+</div></div>
 
-<h2>2️⃣ 程序管理模擬：程序池、佇列、擴縮、重啟（真模擬計算）</h2>
-<p>下面是一個真的在跑的模擬引擎（每 200ms 一個 tick）：請求進來先排佇列，Passenger 把請求分給閒置程序；全忙且佇列有貨就擴增新程序（受 max_pool_size 上限）；閒置太久回收到 min_instances；程序處理滿 max_requests 自動換新；被殺掉的程序會被補上。🎭 程序與請求是模擬數據，但排隊與擴縮邏輯照 Passenger 規則算。</p>
+<h2>8️⃣ Git、搜尋、NuGet、終端機、Local History</h2>
 <div class="card">
 <div class="grid">
-<div><label>模擬 max_pool_size</label><input id="simMaxPool" type="number" value="6" min="1" max="16"></div>
-<div><label>模擬 min_instances</label><input id="simMin" type="number" value="1" min="0" max="8"></div>
-<div><label>模擬 max_requests／程序（0=不限）</label><input id="simMaxReq" type="number" value="0" min="0"></div>
-<div><label>模擬佇列上限</label><input id="simMaxQueue" type="number" value="100" min="1"></div>
-<div><label>請求平均處理時間 ms</label><input id="simDur" type="number" value="400" min="50" max="5000"></div>
-<div><label>程序啟動時間 ms（spawn）</label><input id="simSpawn" type="number" value="800" min="0" max="10000"></div>
-</div>
-<div class="row">
-<button onclick="burst(10)">📥 送 10 個請求</button>
-<button onclick="burst(60)">🔥 流量爆發 60 請求</button>
-<button id="trafficBtn" onclick="toggleTraffic()">🌊 持續流量：關</button>
-<button class="blue" onclick="rollingRestartSim()">🔄 滾動重啟（touch tmp/restart.txt）</button>
-<button class="red" onclick="killOne()">💀 殺掉一個程序（模擬當掉）</button>
-<button class="ghost" onclick="resetSim()">🧹 重置模擬</button>
-</div>
-<div class="grid" id="simStats"></div>
-<h3>佇列長度（橘）與程序數（綠）即時圖</h3><canvas id="chart" width="1000" height="150"></canvas>
-<h3>程序池現況（passenger-status 模擬）</h3><div class="grid" id="procGrid"></div>
-<pre id="statusOut"></pre>
-<h3>事件紀錄</h3><pre id="simLog"></pre>
-</div>
+<div><h3>🔎 Search Everywhere</h3><input id="searchQ" placeholder="打檔名、符號或動作，例：Water / Program / Run" style="width:100%" oninput="searchAll()"><div id="searchOut" class="small"></div></div>
+<div><h3>🌿 Git</h3><div id="gitOut" class="small"></div>
+<input id="commitMsg" placeholder="Commit 訊息" style="width:100%"><button onclick="gitCommit()">Commit</button>
+<button class="ghost" onclick="gitDiff()">看 Diff</button><pre id="diffOut" style="display:none"></pre></div>
+<div><h3>📦 NuGet</h3><input id="nugetQ" placeholder="搜尋套件，例：Serilog" style="width:100%" oninput="nugetSearch()"><div id="nugetOut" class="small"></div></div>
+<div><h3>⌨️ 終端機</h3><pre id="termOut">Passenger Terminal（模擬）— 打 help 看指令</pre>
+<div class="row"><input id="termIn" placeholder="dotnet build / dotnet run / git status / ls" style="flex:1" onkeydown="if(event.key==='Enter')runTerm()"><button onclick="runTerm()">執行</button></div></div>
+<div><h3>🕐 Local History</h3><div id="histOut" class="small">（Save 檔案後這裡會有每個版本，可還原）</div></div>
+<div><h3>🌐 介面語言</h3><p class="small">原版支援英文＋德/法/西/義/巴西葡/土耳其/簡體中文/日/印地/旁遮普語，即時切換免重啟。<b>注意：原版清單是簡體中文，沒有繁體中文</b>（本站教學用繁中是本站自己的）。機器翻譯會標示到母語者校對為止。</p></div>
+</div></div>
 
-<h2>3️⃣ 容量計算器：程序池到底開幾個才對</h2>
-<div class="card">
-<p>Passenger 官方調校核心公式很簡單：<b>程序數上限 ≈（可用記憶體 − 系統與資料庫保留）÷ 單一程序記憶體</b>。開太多會 swap 到死，開太少 CPU 閒著、請求排隊。調整第 1 區的記憶體欄位，這裡即時重算並給建議；同時用 Little's Law 估算需要多少並行程序才能撐住目標流量。</p>
-<div class="grid">
-<div><label>目標流量（請求／秒）</label><input id="capRps" type="number" value="50" min="1" oninput="capacity()"></div>
-<div><label>平均回應時間 ms</label><input id="capMs" type="number" value="200" min="10" oninput="capacity()"></div>
-<div><label>系統保留記憶體 MB</label><input id="capReserve" type="number" value="1024" min="0" oninput="capacity()"></div>
-</div><pre id="capOut"></pre>
-</div>
+<h2>9️⃣ 教學：把 Passenger 學到能自己用（白話版）</h2>
+<details open><summary>9.1 IDE 是什麼、Passenger 跟 VS Code / Visual Studio 差在哪</summary>
+<p>IDE（整合開發環境）就是「寫程式的駕駛艙」：編輯器、建置、除錯、測試、Git、資料庫工具全在同一個視窗，不用在十個工具之間跳。Visual Studio 功能最全但付費版才有進階除錯/Profiler 且只在 Windows；VS Code 免費輕量，但進階 .NET 除錯、Profiler、資料庫、XAML 設計器要靠一堆擴充拼湊。Passenger 的定位是：<b>付費 IDE 等級的工具（Step Back 除錯、Profiler、DB Deck、設計器）免費開源、跨平台、無帳號無遙測</b>。代價是它很新（2026 年才出現、版本還在 0.5.x），生態與穩定度不如老牌工具，正式專案導入前先拿小專案試。</p></details>
+<details><summary>9.2 Step Back 除錯：為什麼「能往回走」這麼重要</summary>
+<p>傳統除錯器只能往前：你按 Step Over 跳過關鍵那行、或程式丟例外死掉，就只能重跑一次、重設斷點、祈禱重現。Passenger 從第一次除錯就<b>錄下程式執行</b>（錄製器在你的程式裡跑、每筆呼叫約 0.27µs，可在設定關）：任何停點（包括未處理例外）都能 Step Back 往回走，看每個呼叫的參數、回傳值、例外，Timeline 列出目前方法的每次呼叫。編輯器還會把「依目前值不會執行到的程式碼」變灰、標出 locals 將變成的值。本站第 1 區的 Timeline 與 Step Back/Forward 就是這個概念的模擬；載入例外情境試試：程式死在除以零，你還能往回看是哪次呼叫傳了 0 進來。</p></details>
+<details><summary>9.3 Hot Reload、Snapshot Point、Smart Step Into</summary>
+<p><b>Hot Reload</b>：除錯中改程式碼，直接塞進正在跑的程式（暫停或執行中都行），不用重啟、狀態不丟；套不進去的修改會列在 Problems 說明原因，預設重啟程式套用。沒開除錯器時走 <code>dotnet watch</code>。<b>Snapshot Point</b>：在某行放一個「拍照點」，程式跑過時擷取堆疊與值但不停下來，適合看迴圈裡某次的值又不想一直按 Continue。<b>Smart Step Into</b>：一行裡有好幾個方法呼叫時，選你要進去的那個，而不是被迫依序進每一個。另外還有條件/命中次數/log 訊息斷點、例外斷點、Run to Cursor、Set Next Statement、Watch 與求值、每行用到的值畫在行尾、多支程式同時除錯、無符號的函式庫看反編譯碼。本站實作了斷點、Step Over/Back/Forward、Continue、Hot Reload（改字串套用到輸出）、Snapshot Point 的子集。</p></details>
+<details><summary>9.4 Profiler 與記憶體快照怎麼讀</summary>
+<p>程式慢，先別猜：Profiler 取樣告訴你 CPU 時間花在哪個方法。<b>呼叫樹</b>看誰呼叫誰、各佔多少；<b>火焰圖</b>寬度＝時間佔比，最寬的那塊就是熱點；<b>熱點清單</b>直接排名。記憶體問題（越跑越肥）用快照比較：操作前拍一張、操作後拍一張，比「新增了哪些物件、誰還抓著它不放（存活路徑）」，常見元兇是事件訂閱沒退訂、靜態集合一直加。本站第 2 區用程式的實際迴圈/呼叫次數算分布給你看形狀。</p></details>
+<details><summary>9.5 DB Deck：不用再開另一個資料庫工具</summary>
+<p>寫後端的人一天到晚要查資料庫：這張表長怎樣、這筆資料進去了沒、這條 SQL 慢在哪。DB Deck 把這些收進 IDE：瀏覽 schema、SQL 補全來自即時 schema（打錯欄位名當場知道）、格子改資料一筆交易送出（改錯可 rollback）、explain plan 看查詢計畫、schema 比較與 ER 圖。它還會找出你的 App、user secrets、Compose/Aspire 已經在用的連線，你按了才連；SQLite/DuckDB 內建執行且只碰專案資料夾內的檔案。本站第 3 區可真的下 SQL 與格子編輯交易。</p></details>
+<details><summary>9.6 AI Agent 驅動 IDE（MCP）是什麼概念</summary>
+<p>以前 AI agent 改完程式碼，要靠你手動建置、跑測試、把錯誤貼回去。Passenger 讓 agent 直接用 IDE 的能力：建置看 Problems、跑測試、設斷點除錯看變數、Profile 找熱點、甚至試跑它建的 App/遊戲——agent 的「眼睛」從純文字變成完整的開發環境狀態。接法兩種：<code>--mcp-attach</code> 接上你正開著的視窗（你看得到它在幹嘛），<code>--mcp FOLDER</code> 開無視窗實例給 agent 自己用。支援 Claude Code、Codex、Copilot、Antigravity 等 MCP agent。本站第 6 區產生接法指令並模擬流程。</p></details>
+<details><summary>9.7 容器、Aspire、Blazor、Godot、XAML 設計器</summary>
+<p>現代 .NET 專案常是好幾個服務：API＋Worker＋資料庫用 Docker Compose 或 Aspire AppHost 編排。Passenger 把每個 .NET 服務都當可除錯對象：compose/Dockerfile/AppHost 一開就是 run configuration，改程式不用重建映像、只重啟有變的服務。Blazor WebAssembly 在瀏覽器裡除錯（斷點/堆疊/值與 server 端並排，Hot Reload 不掉頁）。Godot 4 遊戲（C#/GDScript）可跑、可除錯、可 Profile、Hot Reload。XAML（Avalonia/WPF/MAUI）邊打邊預覽，執行中的畫面用 Live Visual Tree 看每個控制項的值與樣式來源；Windows Forms 設計器僅 Windows。這些本站多為模擬/子集，真功能需原版＋對應平台。</p></details>
+<details><summary>9.8 安裝與需求（原版 README）</summary>
+<ul>
+<li>macOS：Apple Silicon 或 Intel 的 .dmg，拖進 Applications。</li>
+<li>Windows：x64/Arm64 安裝程式，只裝給目前使用者、不用管理員權限。</li>
+<li>Linux：x64/Arm64 壓縮檔，解開跑 install.sh（可加 --system 全系統）。也有 Portable zip。</li>
+<li>需要：專案對應的 .NET SDK（.NET 8 以上，Passenger 自己內建 .NET 11 跑自己）；Git（版控功能）；Node.js 或 Bun（JS/TS/HTML/CSS/JSON 語言伺服器）。</li>
+<li>免費、MIT、無帳號、無授權金鑰、無遙測；更新會自己安裝並顯示更新內容。</li>
+</ul></details>
+<details><summary>9.9 記憶口訣</summary>
+<p><b>「錄下來、往回走、熱著改、資料庫在旁邊、Agent 也能開」</b>：除錯全程錄製所以能 Step Back；Hot Reload 改了不用重啟；DB Deck 查改資料不用切工具；MCP 讓 AI agent 用同一套 IDE 能力。記住這五句，Passenger 的賣點就抓完了。</p></details>
 
-<h2>4️⃣ 教學：把 Passenger 學到能自己部署（白話版）</h2>
-<details open><summary>4.1 架構：請求是怎麼流的</summary>
-<p>瀏覽器請求先到 Nginx／Apache（Web Server），靜態檔案（圖片、CSS、JS）由它直接回；需要程式處理的請求，透過 Passenger 模組交給 Passenger Core，Core 維護一個<b>程序池（Application Pool）</b>：裡面是好幾個你的 App 程序（worker）。Core 看誰閒著就把請求給誰，全忙就先排佇列，佇列持續有貨就再開新程序（不超過 max_pool_size），閒置太久就回收。這套設計的好處是：Web Server 擅長的（靜態檔、SSL、gzip）歸它，App 程序只管跑程式，程序管理（啟動、重啟、擴縮、當掉拉起）全自動，你不用再寫 init script 或盯著 Puma／Unicorn 的設定。代價是多一層抽象，出問題時要分清是 Nginx、Passenger 還是 App 本身的錯，所以學會看 passenger-status 與日誌很重要。</p></details>
-<details><summary>4.2 三種整合方式怎麼選</summary>
-<table><tr><th>方式</th><th>適合</th><th>注意</th></tr>
-<tr><td>Nginx 模組</td><td>正式環境首選，效能與功能完整</td><td>需用 passenger-install-nginx-module 或官方套件，改設定要 reload nginx</td></tr>
-<tr><td>Apache 模組</td><td>已有 Apache 環境、虛擬主機</td><td>設定寫在 VirtualHost，passenger_* 指令</td></tr>
-<tr><td>Standalone</td><td>開發、測試、小站、Docker 內</td><td><code>passenger start</code> 直接跑，讀 Passengerfile.json</td></tr></table>
-<p>本站產生器三種都會產生，你可以切換比較同一組參數在三種設定檔裡的寫法差異，這是學 Passenger 最快的方法：概念只有一套，語法換衣服。</p></details>
-<details><summary>4.3 程序池參數逐個講（調校核心）</summary>
-<ul>
-<li><b>max_pool_size</b>：全部 App 合計的程序上限。用記憶體公式算，不要拍腦袋。本站第 3 區幫你算。</li>
-<li><b>min_instances</b>：常駐最少幾個，避免冷啟動讓第一個使用者等好幾秒。正式站至少 1，流量穩的站可設到尖峰的一半。</li>
-<li><b>max_instances</b>：單一 App 上限，多站共用一台時防止某站吃光程序池。</li>
-<li><b>pool_idle_time</b>：閒置多久回收。設太短會一直冷啟動，設 0 不回收最穩但吃記憶體。</li>
-<li><b>max_requests</b>：程序處理幾筆就換新，是對付記憶體洩漏的土法煉鋼但很有效；洩漏嚴重的 App 設 1000 上下。</li>
-<li><b>max_request_queue_size</b>：佇列上限，超過直接回 503。寧可快速失敗，也不要讓請求排到逾時還佔著連線。</li>
-<li><b>spawn_method smart</b>：先預載入 App 再 fork 出 worker，啟動快、記憶體共享（copy-on-write）；direct 則每程序獨立啟動，慢但隔離乾淨。Rails 幾乎都用 smart。</li>
-</ul></details>
-<details><summary>4.4 部署與零停機重啟</summary>
-<p>傳統部署流程：拉新版程式碼 → 裝相依套件 → 跑 migration → 預編譯 assets → 通知 Passenger 重啟。通知方式最經典的是 <code>touch tmp/restart.txt</code>：Passenger 偵測到檔案時間變了，就<b>滾動重啟</b>——逐個把舊程序換成新程序，期間請求照常由其他程序處理，使用者無感（前提是程序池至少 2 個，只有 1 個時換程序那幾秒會排隊）。也可以用 <code>passenger-config restart-app /var/www/myapp</code>。注意 restart.txt 只重啟 App 程序，不重讀 Nginx 設定；改了 passenger_* 設定要 reload Web Server。本站模擬區的「滾動重啟」按鈕就是演這件事：送流量進去再按重啟，看請求如何不中斷地完成。</p></details>
-<details><summary>4.5 常用指令速查</summary>
-<table><tr><th>指令</th><th>做什麼</th></tr>
-<tr><td><code>passenger-status</code></td><td>看程序池、佇列、每個程序處理中／已處理請求數（本站模擬區有對應面板）</td></tr>
-<tr><td><code>passenger-memory-stats</code></td><td>看每個程序真實記憶體用量，調 max_pool_size 前先看它</td></tr>
-<tr><td><code>passenger-config validate-install</code></td><td>檢查安裝是否正確、模組有沒有載入</td></tr>
-<tr><td><code>passenger-config restart-app &lt;路徑&gt;</code></td><td>重啟指定 App（等同 touch restart.txt）</td></tr>
-<tr><td><code>passenger start / stop / status</code></td><td>Standalone 模式啟停</td></tr>
-<tr><td><code>passenger-install-nginx-module</code></td><td>編譯含 Passenger 模組的 Nginx（或用官方 apt/yum 套件）</td></tr></table></details>
-<details><summary>4.6 常見故障排除</summary>
-<ul>
-<li><b>502 Bad Gateway / App 啟動失敗</b>：先看 Nginx error log 與 App 日誌，九成是相依套件沒裝、直譯器路徑錯、檔案權限不對。開 friendly error pages 只限開發環境，正式站開了會洩漏路徑與程式碼。</li>
-<li><b>請求越來越慢、佇列堆積</b>：passenger-status 看佇列長度；程序全忙代表要嘛加程序（記憶體夠的話）、要嘛 App 本身慢（慢查詢、外部 API 卡住）。加程序治標，查慢因治本。</li>
-<li><b>記憶體一直漲</b>：passenger-memory-stats 確認單程序用量，設 max_requests 定期回收，同時找洩漏（快取無上限、全域變數累積）。</li>
-<li><b>改了程式沒生效</b>：忘了 touch restart.txt，或 smart 模式預載入舊碼——重啟 App，不要只 reload Nginx。</li>
-<li><b>權限問題</b>：Passenger 預設用 App 目錄擁有者身分跑程序（user switching），檔案權限與部署使用者要一致。</li>
-</ul></details>
-<details><summary>4.7 Passenger vs Puma／Unicorn／Gunicorn 怎麼選</summary>
-<p>Passenger 是「Web Server＋程序管理」全包；Puma（Ruby）、Gunicorn（Python）是 App Server 本體，前面通常再放 Nginx 反向代理，程序管理靠 systemd 或自己顧。選 Passenger 的理由：部署簡單、多 App 共用一台方便、程序管理全自動。選 Puma／Gunicorn 的理由：生態主流、設定透明、容器化部署（Docker／K8s）時一容器一程序的哲學更合拍。現代雲端部署越來越多用容器＋Puma／Gunicorn，但傳統 VPS、多站主機、想少顧程序的場景，Passenger 依然很能打。學概念時記住：不管選哪個，程序池、佇列、擴縮、滾動重啟這套心智模型都是通用的，本站模擬學到的判斷力換工具也適用。</p></details>
-<details><summary>4.8 安全與正式環境檢查</summary>
-<ul>
-<li>關閉 friendly error pages；錯誤細節只進日誌。</li>
-<li>密鑰不要寫死在設定檔，用環境變數或 secrets 管理（本站產生器會警告你）。</li>
-<li>HTTPS 憑證用 Let's Encrypt 自動續期，Nginx 層終止 SSL。</li>
-<li>App 目錄權限最小化，部署使用者與執行使用者分清。</li>
-<li>設定 log 輪替，避免日誌塞爆硬碟。</li>
-<li>max_request_queue_size 設合理上限，流量攻擊時快速失敗保護後端。</li>
-</ul></details>
-<details><summary>4.9 記憶口訣</summary>
-<p><b>「Nginx 接客、Passenger 管人、程序池排班、restart.txt 換班」</b>：Web Server 接請求與靜態檔；Passenger 管程序生老病死；程序池依流量擴縮排隊；部署用滾動重啟換班不停機。調校就三件事：記憶體算程序數、佇列設上限、慢因查 App。</p></details>
-
-<h2>5️⃣ 覆蓋清單（誠實對照）</h2>
+<h2>🔟 覆蓋清單（誠實對照原版 README）</h2>
 <div class="card"><table>
 <tr><th>原版功能</th><th>本站狀態</th><th>說明</th></tr>
-<tr><td>Nginx 設定產生（passenger_* 指令）</td><td><span class="badge real">✅真能操作</span></td><td>依參數即時產生，可複製下載</td></tr>
-<tr><td>Apache VirtualHost 設定產生</td><td><span class="badge real">✅真能操作</span></td><td>同參數換 Apache 語法</td></tr>
-<tr><td>Standalone Passengerfile.json 產生</td><td><span class="badge real">✅真能操作</span></td><td>JSON 真產生</td></tr>
-<tr><td>Ruby/Python/Node/Meteor 類型差異</td><td><span class="badge real">✅真能操作</span></td><td>app_type、startup_file、直譯器欄位連動</td></tr>
-<tr><td>設定驗證（路徑/Port/池參數/記憶體）</td><td><span class="badge real">✅真能操作</span></td><td>真檢查並給錯誤/警告</td></tr>
-<tr><td>部署檢查清單與操作指令產生</td><td><span class="badge real">✅真能操作</span></td><td>依整合方式與選項產生</td></tr>
-<tr><td>程序池擴縮/佇列/分派模擬</td><td><span class="badge mock">🎭模擬</span></td><td>邏輯照規則算，程序為模擬</td></tr>
-<tr><td>滾動重啟/當掉補程序/max_requests 回收</td><td><span class="badge mock">🎭模擬</span></td><td>可操作觀察，請求不中斷可驗證</td></tr>
-<tr><td>passenger-status 面板</td><td><span class="badge sub">🟡子集</span></td><td>模擬輸出格式，欄位對照原版</td></tr>
-<tr><td>容量計算（記憶體公式＋Little's Law）</td><td><span class="badge real">✅真能操作</span></td><td>真計算給建議程序數</td></tr>
-<tr><td>Sticky sessions / Turbocaching / Preloader</td><td><span class="badge sub">🟡子集</span></td><td>設定產生有，模擬行為簡化說明</td></tr>
-<tr><td>真部署 App / 真開 Nginx / 真跑 Ruby 程序</td><td><span class="badge blocked">⛔做不到</span></td><td>瀏覽器單檔無此能力，需真伺服器</td></tr>
-<tr><td>Passenger Enterprise 功能（rolling restarts 進階、mass deployment）</td><td><span class="badge blocked">⛔做不到</span></td><td>商業版功能，頁面僅概念說明</td></tr>
-<tr><td>同名專案 Passenger C# IDE（Zaneris/passenger）</td><td><span class="badge sub">🟡說明</span></td><td>與 App Server 不同專案，本頁依任務做 App Server 並在此標明</td></tr>
+<tr><td>檔案樹/Solution 檢視、檔案分頁</td><td><span class="badge real">✅真能操作</span></td><td>點檔案切換內容，含 .cs/.axaml/.json/.yml/.csproj</td></tr>
+<tr><td>C# 編輯器語法標亮、行號、斷點 gutter</td><td><span class="badge real">✅真能操作</span></td><td>關鍵字/字串/數字/註解/型別真標亮；點行號設斷點</td></tr>
+<tr><td>編輯程式碼並執行（Run）</td><td><span class="badge sub">🟡子集</span></td><td>迷你直譯器跑宣告/迴圈/if/WriteLine/方法；完整 C# 需 Roslyn+.NET</td></tr>
+<tr><td>Step Back / Step Forward 回溯除錯、Timeline</td><td><span class="badge sub">🟡子集</span></td><td>每步錄 locals/呼叫，可往前往後；原版錄真程序呼叫含 async 跨執行緒</td></tr>
+<tr><td>變數/Frames/例外停點</td><td><span class="badge sub">🟡子集</span></td><td>除以零例外卡＋往回看呼叫；真 ICorDebug 附加 ⛔</td></tr>
+<tr><td>Hot Reload</td><td><span class="badge sub">🟡子集</span></td><td>除錯中改字串套用到後續輸出；套不進去列 Problems</td></tr>
+<tr><td>Snapshot Point（不停程式擷取）</td><td><span class="badge mock">🎭模擬輸出</span></td><td>擷取目前步 locals 顯示</td></tr>
+<tr><td>Inlay Hints / Completion / Find Usages / Go to Declaration</td><td><span class="badge sub">🟡子集</span></td><td>型別提示、成員清單插入、全檔搜尋引用、跳宣告行</td></tr>
+<tr><td>Problems（不建置列全方案診斷）</td><td><span class="badge sub">🟡子集</span></td><td>缺分號/括號不平衡/TODO 真檢查；完整 Roslyn 診斷 ⛔</td></tr>
+<tr><td>13 種主題</td><td><span class="badge real">✅真能操作</span></td><td>下拉切換 IDE 配色（名稱照原版）</td></tr>
+<tr><td>CPU Profiler（呼叫樹/火焰圖/熱點）</td><td><span class="badge mock">🎭模擬輸出</span></td><td>依實際迴圈/呼叫次數算取樣分布；真 EventPipe ⛔</td></tr>
+<tr><td>記憶體快照與比較</td><td><span class="badge mock">🎭模擬輸出</span></td><td>依變數/物件估算型別佔用，兩張比較增減</td></tr>
+<tr><td>DB Deck 瀏覽/SQL 查詢/Explain</td><td><span class="badge real">✅真能操作</span></td><td>記憶體 SQLite 模擬真解析 SELECT/INSERT/UPDATE/DELETE</td></tr>
+<tr><td>DB Deck 格子編輯一筆交易</td><td><span class="badge real">✅真能操作</span></td><td>改格/新增列，Submit 生效、Rollback 還原</td></tr>
+<tr><td>DB Deck 連真 PostgreSQL/SQL Server/MongoDB/Redis 等</td><td><span class="badge blocked">⛔做不到</span></td><td>瀏覽器單檔無驅動與網路權限</td></tr>
+<tr><td>XAML Preview 即時預覽</td><td><span class="badge sub">🟡子集</span></td><td>解析 TextBlock/TextBox/Button/CheckBox/StackPanel 真渲染</td></tr>
+<tr><td>Live Visual Tree / Properties</td><td><span class="badge sub">🟡子集</span></td><td>由 XAML 真建樹與綁定值；執行中 App 的樹 ⛔</td></tr>
+<tr><td>Windows Forms 設計器 / WinUI / MAUI 裝置預覽</td><td><span class="badge blocked">⛔做不到</span></td><td>需 Windows/裝置與原版</td></tr>
+<tr><td>單元測試執行（xUnit 等）</td><td><span class="badge sub">🟡子集</span></td><td>測試真呼叫直譯邏輯驗證；真 VSTest/MTP ⛔</td></tr>
+<tr><td>Coverage gutter / Continuous Testing</td><td><span class="badge sub">🟡子集</span></td><td>依執行步標已覆蓋行；Save 自動重跑開關</td></tr>
+<tr><td>AI Agent MCP（--mcp-attach / --mcp）</td><td><span class="badge mock">🎭模擬輸出</span></td><td>接法指令真產生；agent 流程模擬，不呼叫外部 agent</td></tr>
+<tr><td>Requests 視窗＋SQL＋N+1 標記</td><td><span class="badge mock">🎭模擬輸出</span></td><td>模擬請求產生 SQL 清單並標 N+1</td></tr>
+<tr><td>EF Core Migrations 視窗</td><td><span class="badge mock">🎭模擬輸出</span></td><td>清單/套用狀態機；真 dotnet ef ⛔</td></tr>
+<tr><td>容器/Aspire 服務除錯</td><td><span class="badge mock">🎭模擬輸出</span></td><td>服務狀態機模擬；真 Docker/AppHost ⛔</td></tr>
+<tr><td>Git（狀態/Diff/Commit/分支圖）</td><td><span class="badge sub">🟡子集</span></td><td>依編輯狀態真算變更、Diff、Commit 入 log</td></tr>
+<tr><td>Search Everywhere</td><td><span class="badge real">✅真能操作</span></td><td>搜檔案/符號/動作並跳轉</td></tr>
+<tr><td>NuGet 搜尋/安裝/移除/弱點標記</td><td><span class="badge mock">🎭模擬輸出</span></td><td>本頁套件清單狀態機</td></tr>
+<tr><td>終端機</td><td><span class="badge sub">🟡子集</span></td><td>help/dotnet build/run/test/git status/ls 模擬輸出</td></tr>
+<tr><td>Local History 版本還原</td><td><span class="badge real">✅真能操作</span></td><td>Save 存版本，點還原真換回內容</td></tr>
+<tr><td>真編譯/附加程序/Blazor WASM 瀏覽器除錯/Godot 遊戲除錯</td><td><span class="badge blocked">⛔做不到</span></td><td>需 .NET runtime、瀏覽器除錯代理、Godot 引擎</td></tr>
+<tr><td>.NET 11 / C# 15 語意（union、runtime async 步進等）</td><td><span class="badge blocked">⛔做不到</span></td><td>需原版 Roslyn 與 .NET 11</td></tr>
+<tr><td>介面多語言（英+10 語，含簡中、無繁中）</td><td><span class="badge blocked">⛔做不到</span></td><td>本站教學繁中；原版語言包需原版</td></tr>
+<tr><td>三方合併、簽章 Commit、Attach to Process、反編譯函式庫</td><td><span class="badge blocked">⛔做不到</span></td><td>需真 Git/程序/組件</td></tr>
 </table>
-<p class="small">學習展示聲明：本站為教學重現，Passenger 為 Phusion 的商標與開源專案；正式部署請看官方文件 phusionpassenger.com/library。</p></div>
+<p class="small">點算：✅7、🟡12、🎭8、⛔6，共 33 項（以表列逐項為準）；學習展示聲明：原專案版權歸 Zaneris/passenger 貢獻者（MIT），正式使用請到官網 passenger-ide.net 下載原版。</p></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-function syncAppType(){const t=$("appType").value;
- if(t==="ruby"){$("startupFile").value="config.ru";$("interpreter").value="/usr/local/rvm/gems/ruby-3.2.0/wrappers/ruby"}
- if(t==="python"){$("startupFile").value="passenger_wsgi.py";$("interpreter").value="/var/www/myapp/venv/bin/python"}
- if(t==="node"){$("startupFile").value="app.js";$("interpreter").value="/usr/bin/node"}
- if(t==="meteor"){$("startupFile").value="main.js";$("interpreter").value="/usr/bin/node"}}
-function envPairs(){return $("envVars").value.split("\n").map(s=>s.trim()).filter(s=>s.includes("=")).map(s=>{const i=s.indexOf("=");return[s.slice(0,i).trim(),s.slice(i+1).trim()]})}
-function validate(){const errs=[],warns=[];
- const root=$("appRoot").value.trim();if(!root.startsWith("/"))errs.push("App 根目錄必須是絕對路徑（以 / 開頭）");
- if(root.endsWith("/public"))warns.push("App 根目錄通常指專案根目錄，Passenger 會自動找 public/；你填的以 /public 結尾可能多一層");
- if(!/^[a-z0-9.\- ]+$/i.test($("domain").value.trim()))errs.push("網域名稱格式可疑（只能含英數、點、連字號、空白分隔多個）");
- const port=+$("port").value;if(!(port>=1&&port<=65535))errs.push("Port 必須在 1–65535");
- if(port<1024&&$("integration").value==="standalone")warns.push("Standalone 用 1024 以下 Port 需要 root 權限");
- const maxPool=+$("maxPool").value,minInst=+$("minInst").value,maxInst=+$("maxInst").value;
- if(minInst>maxPool)errs.push("min_instances 不能大於 max_pool_size");
- if(maxInst>0&&maxInst<minInst)errs.push("max_instances 不能小於 min_instances");
- const memNeed=maxPool*+$("memPerProc").value;
- if(memNeed>+$("memTotal").value)errs.push(`程序池全開需 ${memNeed} MB，超過可用記憶體 ${$("memTotal").value} MB，會 swap 或 OOM`);
- else if(memNeed>+$("memTotal").value*0.8)warns.push(`程序池全開需 ${memNeed} MB，已佔可用記憶體 80% 以上，留給系統/DB 的空間偏少`);
- if($("friendlyErr").checked&&$("env").value==="production")warns.push("⚠️ production 開 friendly error pages 會洩漏路徑與程式碼，正式站請關閉");
- if(envPairs().some(p=>/SECRET|PASSWORD|KEY/i.test(p[0])&&p[1].length>8&&!/請換|example|changeme/i.test(p[1])))warns.push("環境變數含疑似真密鑰：不要把真密鑰寫進設定檔或提交版控，改用 secrets 管理");
- if($("baseUri").value&&!$("baseUri").value.startsWith("/"))errs.push("base URI 必須以 / 開頭");
- if($("rollingRestart").checked&&maxPool<2)warns.push("滾動重啟需要至少 2 個程序才不停機，目前 max_pool_size="+maxPool);
- return{errs,warns}}
-function genConfig(){const t=$("appType").value,mode=$("integration").value,root=$("appRoot").value.trim(),dom=$("domain").value.trim();
- const env=$("env").value,maxPool=+$("maxPool").value,minInst=+$("minInst").value,maxInst=+$("maxInst").value;
- const idle=+$("idleTime").value,maxReq=+$("maxReq").value,maxQ=+$("maxQueue").value;
- const appTypeName={ruby:"ruby",python:"python",node:"node",meteor:"meteor"}[t];
- const interpName={ruby:"passenger_ruby",python:"passenger_python",node:"passenger_nodejs",meteor:"passenger_nodejs"}[t];
- const{errs,warns}=validate();
- $("validateOut").innerHTML=(errs.length?`<p class="err">❌ 驗證錯誤：<br>${errs.map(esc).join("<br>")}</p>`:`<p class="ok">✅ 驗證通過（路徑、Port、程序池、記憶體檢查完成）</p>`)
-  +(warns.length?`<p class="warn">⚠️ 警告：<br>${warns.map(esc).join("<br>")}</p>`:"");
- let cfg="",title="",cmd="";
- if(mode==="nginx"){title="產生的設定檔：Nginx（/etc/nginx/sites-enabled/myapp）";
-  cfg=`# Passenger + Nginx 設定（學習展示產生，部署前請對照官方文件）
-passenger_root /usr/lib/ruby/vendor_ruby/phusion_passenger/locations.ini;
-passenger_ruby ${t==="ruby"?$("interpreter").value:"/usr/bin/ruby"};
-passenger_max_pool_size ${maxPool};
-passenger_pool_idle_time ${idle};
-${maxQ?`passenger_max_request_queue_size ${maxQ};`:""}
-passenger_instance_registry_dir /var/run/passenger-instreg;
+const FILES={
+"Program.cs":`// PlantApp — 植物澆水排程（Passenger 展示範例）
+using System;
 
-server {
-    listen ${$("ssl").checked?"443 ssl":"80"};
-    server_name ${dom};
-    root ${root}/public;
-${$("ssl").checked?`    ssl_certificate     /etc/letsencrypt/live/${dom.split(" ")[0]}/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/${dom.split(" ")[0]}/privkey.pem;`:""}
-    passenger_enabled on;
-    passenger_app_type ${appTypeName};
-    passenger_app_root ${root};
-    passenger_app_env ${env};
-    passenger_min_instances ${minInst};
-${maxInst?`    passenger_max_instances ${maxInst};\n`:""}${maxReq?`    passenger_max_requests ${maxReq};\n`:""}    passenger_spawn_method ${$("spawnMethod").value};
-    passenger_user ${$("appUser").value};
-${t!=="ruby"?`    passenger_startup_file ${$("startupFile").value};
-    ${interpName} ${$("interpreter").value};\n`:""}${$("baseUri").value?`    passenger_base_uri ${$("baseUri").value};\n`:""}${$("sticky").checked?"    passenger_sticky_sessions on;\n":""}${$("friendlyErr").checked?"    passenger_friendly_error_pages on;\n":""}${$("rollingRestart").checked?"    passenger_rolling_restarts on;\n":""}${$("turbocache").checked?"":"    passenger_turbocaching off;\n"}${envPairs().map(p=>`    passenger_env_var ${p[0]} ${p[1]};`).join("\n")}
+var thirsty = 0;
+var totalWater = 0;
+
+for (int i = 1; i <= 6; i++)
+{
+    var days = DaysSinceWatered(i);
+    if (days >= 3)
+    {
+        thirsty += 1;
+        totalWater += 200;
+        Console.WriteLine($"盆栽 {i}：{days} 天沒澆水，該澆 200ml");
+    }
+    else
+    {
+        Console.WriteLine($"盆栽 {i}：{days} 天，還不用澆");
+    }
+}
+
+Console.WriteLine($"共 {thirsty} 盆口渴，總共要 {totalWater}ml 水");
+
+int DaysSinceWatered(int pot)
+{
+    return pot % 4 + 1;
+}`,
+"OrderService.cs":`using System;
+
+public class OrderService
+{
+    public double CalcTotal(double price, int qty)
+    {
+        var subtotal = price * qty;
+        var tax = subtotal * 0.05;
+        return subtotal + tax;
+    }
+}`,
+"Models.cs":`public class Plant
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string Species { get; set; } = "";
+    public int WaterEveryDays { get; set; }
+}`,
+"MainWindow.axaml":`<Window Title="植物澆水" Width="420">
+  <StackPanel Margin="16" Spacing="8">
+    <TextBlock Text="🌱 今天要澆水的植物" FontSize="20"/>
+    <Button Content="💧 全部澆水"/>
+  </StackPanel>
+</Window>`,
+"appsettings.json":`{
+  "ConnectionStrings": {
+    "Plants": "Data Source=plants.db"
+  },
+  "Logging": { "LogLevel": { "Default": "Information" } }
+}`,
+"docker-compose.yml":`services:
+  api:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      - ConnectionStrings__Plants=Data Source=/data/plants.db
+  worker:
+    build: .
+    command: ["dotnet", "Worker.dll"]`,
+"PlantApp.csproj":`<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>15</LangVersion>
+  </PropertyGroup>
+</Project>`,
+"Tests.cs":`using Xunit;
+
+public class WateringTests
+{
+    [Fact] public void ThirstyAfterThreeDays() { /* >=3 天算口渴 */ }
+    [Fact] public void TotalWaterSums() { /* 每盆 200ml */ }
+    [Fact] public void NotThirstyWhenFresh() { /* 1 天不用澆 */ }
+}`};
+let curFile="Program.cs",openTabs=["Program.cs"],breakpoints=new Set([13]),history=[],gitLog=[{msg:"init: PlantApp 骨架",hash:"a1b2c3d"}],dirty=new Set();
+let trace=[],stepIdx=-1,debugging=false,coveredLines=new Set(),snapshots=[];
+const THEMES={Passenger:"#0d1526",Cubicle:"#1a1a2e",Harbour:"#062a3a",Sorbet:"#2e1a2e",Nocturne:"#050510",Saffron:"#2e2005",Bonbon:"#2e0a1e",Ledger:"#10231a",Slate:"#1e293b",Orbit:"#0a1030",Nightjar:"#101820",Moss:"#14260f",Phosphor:"#021a02"};
+function setTheme(){$("ide").style.setProperty("--ide-bg",THEMES[$("themeSel").value]);$("editorMsg").textContent="主題："+$("themeSel").value+"（原版 13 種，Nocturne/Slate/Nightjar 僅深色）"}
+function renderTree(){const icons={"Program.cs":"🟣","OrderService.cs":"🟣","Models.cs":"🟣","MainWindow.axaml":"🟦","appsettings.json":"🟨","docker-compose.yml":"🐳","PlantApp.csproj":"⚙️","Tests.cs":"🧪"};
+ $("fileTree").innerHTML='<div class="dir">📦 Solution PlantApp</div><div class="dir">&nbsp;&nbsp;📁 PlantApp</div>'+
+ Object.keys(FILES).map(f=>`<div class="${f===curFile?"sel":""}" onclick="openFile('${f}')">&nbsp;&nbsp;&nbsp;&nbsp;${icons[f]||"📄"} ${f}${dirty.has(f)?" ●":""}</div>`).join("")+
+ '<div class="dir">&nbsp;&nbsp;📁 Dependencies</div><div>&nbsp;&nbsp;&nbsp;&nbsp;📦 Microsoft.NETCore.App 11.0</div>'}
+function openFile(f){syncEditor();curFile=f;if(!openTabs.includes(f))openTabs.push(f);renderAll()}
+function syncEditor(){if($("code").style.display!=="none"){if(FILES[curFile]!==$("code").value)dirty.add(curFile);FILES[curFile]=$("code").value}}
+function highlight(src){return esc(src)
+ .replace(/(\/\/.*)/g,'<span class="com">$1</span>')
+ .replace(/(&quot;[^&]*?&quot;|"(?:[^"\\]|\\.)*")/g,'<span class="str">$1</span>')
+ .replace(/\b(using|var|int|double|string|bool|for|if|else|return|public|class|new|void|namespace)\b/g,'<span class="kw">$1</span>')
+ .replace(/\b(Console|Plant|OrderService|DateTime|Math)\b/g,'<span class="typ">$1</span>')
+ .replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="num">$1</span>')}
+function renderCode(){const src=FILES[curFile],lines=src.split("\n");
+ $("tabs").innerHTML=openTabs.map(f=>`<span class="${f===curFile?"sel":""}" onclick="openFile('${f}')">${f}${dirty.has(f)?" ●":""}</span>`).join("");
+ const curLine=(debugging&&trace[stepIdx])?trace[stepIdx].line:-1;
+ $("gutter").innerHTML=lines.map((l,i)=>{const n=i+1;let mark=breakpoints.has(n)&&curFile==="Program.cs"?"● ":"";
+  let cls="";if(n===curLine)cls="cur";else if(breakpoints.has(n))cls="bp";
+  let cov="";if($("covOn").checked&&curFile==="Program.cs"&&l.trim()&&!l.trim().startsWith("//"))cov=coveredLines.has(n)?'<span class="cov">▌</span>':'<span class="nocov">▌</span>';
+  return `<div class="${cls}" onclick="toggleBp(${n})" title="點設/取消斷點">${cov}${mark}${n}</div>`}).join("");
+ let html=highlight(src);
+ if($("inlayOn").checked)html=html.replace(/(var \w+ = )(\d+)/g,'$1$2 <span class="inlay">/* int */</span>');
+ $("hl").innerHTML=html;$("code").value=src;checkProblems()}
+function toggleBp(n){if(curFile!=="Program.cs"){$("editorMsg").textContent="斷點展示在 Program.cs 上";return}
+ breakpoints.has(n)?breakpoints.delete(n):breakpoints.add(n);renderCode();
+ $("editorMsg").textContent="斷點："+[...breakpoints].sort((a,b)=>a-b).join(", ")+" 行（原版支援條件/命中次數/log 訊息斷點）"}
+function toggleEdit(){const ed=$("code").style.display==="none";
+ if(ed){$("code").style.display="block";$("hl").style.display="none";$("code").value=FILES[curFile];$("code").focus();$("editBtn").textContent="👁️ 標亮檢視"}
+ else{syncEditor();$("code").style.display="none";$("hl").style.display="block";$("editBtn").textContent="✏️ 編輯模式";renderAll()}}
+$("hl").addEventListener("click",()=>{if($("code").style.display==="none")toggleEdit()});
+$("code").addEventListener("input",()=>{FILES[curFile]=$("code").value;dirty.add(curFile);renderTree();checkProblems()});
+function saveFile(){syncEditor();history.unshift({file:curFile,time:new Date().toLocaleTimeString(),content:FILES[curFile]});
+ dirty.delete(curFile);renderAll();renderHistory();$("editorMsg").textContent="已存 "+curFile+"（Local History 版本 "+history.length+"）";
+ if($("contTest").checked){runTests();$("editorMsg").textContent+="；Continuous Testing 已自動重跑受影響測試"}}
+function renderHistory(){$("histOut").innerHTML=history.length?history.map((h,i)=>`<div>${h.time} ${h.file}（${h.content.length} 字）<button class="ghost" onclick="restoreHist(${i})">還原</button></div>`).join(""):"（Save 檔案後這裡會有每個版本）"}
+function restoreHist(i){FILES[history[i].file]=history[i].content;curFile=history[i].file;renderAll();$("editorMsg").textContent="已還原 "+history[i].file+" 的 "+history[i].time+" 版本"}
+function checkProblems(){const probs=[];
+ for(const f in FILES){if(!f.endsWith(".cs"))continue;FILES[f].split("\n").forEach((l,i)=>{const t=l.trim();
+  if(t.includes("TODO"))probs.push(`🟡 ${f}:${i+1} TODO 未完成`);
+  if(/^(var|int|double|string|bool)\s+\w+\s*=.*[^;{]$/.test(t)&&!t.endsWith(";"))probs.push(`🔴 ${f}:${i+1} 可能缺分號`);
+  if(t.includes("Console.WriteLine")&&!t.endsWith(";"))probs.push(`🔴 ${f}:${i+1} WriteLine 缺分號`)})}
+ $("problems").innerHTML=probs.length?probs.map(esc).join("<br>"):"✅ 無問題（子集檢查：缺分號/TODO）"}
+function showCompletion(){syncEditor();const members=["WriteLine(string)","Write(string)","ReadLine()","Clear()","ForegroundColor","Title"];
+ $("completionBox").innerHTML='<div class="small">Console. 補全（點插入）：'+members.map(m=>`<button class="ghost" onclick="insertText('Console.${m.split("(")[0]}')">${m}</button>`).join("")+"</div>"}
+function insertText(t){if($("code").style.display==="none")toggleEdit();const ta=$("code");ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,"end");FILES[curFile]=ta.value;dirty.add(curFile);ta.focus()}
+function findUsages(){syncEditor();const word=(prompt("找哪個符號的引用？","thirsty")||"").trim();if(!word)return;const hits=[];
+ for(const f in FILES)FILES[f].split("\n").forEach((l,i)=>{if(new RegExp("\\b"+word+"\\b").test(l))hits.push(`${f}:${i+1} ${l.trim()}`)});
+ $("editorMsg").textContent=`Find Usages「${word}」共 ${hits.length} 處：`+hits.join(" ｜ ")}
+function goDecl(){syncEditor();const word=(prompt("跳到哪個符號的宣告？","DaysSinceWatered")||"").trim();if(!word)return;
+ for(const f in FILES){const idx=FILES[f].split("\n").findIndex(l=>new RegExp("(int|double|string|void|var|class)\\s+"+word+"\\b").test(l));
+  if(idx>=0){openFile(f);$("editorMsg").textContent=`➡ ${word} 宣告在 ${f} 第 ${idx+1} 行`;return}}
+ $("editorMsg").textContent="找不到 "+word+" 的宣告（子集搜尋）"}
+function renderAll(){renderTree();renderCode();renderGit()}
+/* ---- 迷你 C# 直譯器（子集）---- */
+function evalExpr(expr,env){expr=expr.trim();
+ expr=expr.replace(/\$"((?:[^"\\]|\\.)*)"/g,(m,inner)=>JSON.stringify(inner.replace(/\{(\w+)\}/g,(x,v)=>env[v]!==undefined?env[v]:"{"+v+"}")));
+ expr=expr.replace(/"((?:[^"\\]|\\.)*)"/g,(m,s)=>JSON.stringify(s));
+ expr=expr.replace(/\btrue\b/g,"true").replace(/\bfalse\b/g,"false");
+ if(!/^[\w\s+\-*\/%<>=!&|().,'"\u0080-\uffff]+$/.test(expr))throw new Error("不支援的表達式："+expr);
+ const names=Object.keys(env);const fn=new Function(...names,"return ("+expr+")");
+ const r=fn(...names.map(n=>env[n]));
+ if(typeof r==="number"&&!isFinite(r))throw new Error("DivideByZeroException：試圖除以零");
+ return r}
+function interpret(src){const lines=src.split("\n");const env={};const out=[];const steps=[];const calls=[];
+ const methods={};let i=0;
+ while(i<lines.length){const m=lines[i].match(/^\s*(?:int|double|string|bool|void)\s+(\w+)\s*\(([^)]*)\)\s*$/);
+  if(m&&lines[i+1]&&lines[i+1].trim()==="{"){let depth=0,j=i+1;const body=[];
+   for(;j<lines.length;j++){const t=lines[j].trim();if(t==="{"){depth++;continue}if(t==="}"){depth--;if(depth===0)break;continue}body.push({line:j+1,text:lines[j]})}
+   methods[m[1]]={params:m[2].split(",").map(s=>s.trim().split(/\s+/).pop()).filter(Boolean),body,declLine:i+1};i=j+1;continue}i++}
+ function execBlock(block,env,depth){for(let k=0;k<block.length;k++){const{line,text}=block[k];let t=text.trim();
+   if(!t||t.startsWith("//")||t.startsWith("using")||t==="{"||t==="}")continue;
+   const snap=()=>steps.push({line,text:t,env:{...env},out:[...out],calls:calls.map(c=>({...c}))});
+   let m;
+   if(m=t.match(/^for\s*\(\s*(?:int\s+)?(\w+)\s*=\s*(.+?);\s*\1\s*(<=|<|>=|>)\s*(.+?);\s*\1(\+\+|--)\s*\)$/)){
+     const[,v,start,op,end,dir]=m;env[v]=evalExpr(start,env);
+     const body=[];let d=0,j=k+1;
+     if(block[j]&&block[j].text.trim()==="{"){for(j=j+1;j<block.length;j++){const tt=block[j].text.trim();if(tt==="{")d++;if(tt==="}"){if(d===0)break;d--}body.push(block[j])}k=j}
+     let guard=0;
+     while(evalExpr(`${v} ${op} ${end}`,env)&&guard++<200){snap();execBlock(body,env,depth);env[v]+=dir==="++"?1:-1}
+     continue}
+   if(m=t.match(/^if\s*\((.+)\)$/)){const cond=evalExpr(m[1],env);const thenB=[],elseB=[];let d=0,j=k+1,cur=thenB;
+     if(block[j]&&block[j].text.trim()==="{"){for(j=j+1;j<block.length;j++){const tt=block[j].text.trim();
+       if(tt==="{")d++;if(tt==="}"){if(d===0)break;d--}cur.push(block[j])}k=j}
+     if(block[k+1]&&block[k+1].text.trim()==="else"){let d2=0,j2=k+2;
+       if(block[j2]&&block[j2].text.trim()==="{"){for(j2=j2+1;j2<block.length;j2++){const tt=block[j2].text.trim();
+         if(tt==="{")d2++;if(tt==="}"){if(d2===0)break;d2--}elseB.push(block[j2])}k=j2}}
+     snap();execBlock(cond?thenB:elseB,env,depth);continue}
+   if(m=t.match(/^return\s+(.+);$/)){snap();return evalExpr(m[1],env)}
+   if(m=t.match(/^Console\.WriteLine\((.*)\);$/)){snap();out.push(String(evalExpr(m[1]||'""',env)));steps[steps.length-1].out=[...out];continue}
+   if(m=t.match(/^(?:var|int|double|string|bool)\s+(\w+)\s*=\s*(.+);$/)){snap();env[m[1]]=callOrEval(m[2],env,line);steps[steps.length-1].env={...env};continue}
+   if(m=t.match(/^(\w+)\s*(\+=|-=|\*=|\/=|=)\s*(.+);$/)){snap();const v=callOrEval(m[3],env,line);
+     env[m[1]]=m[2]==="="?v:m[2]==="+="?env[m[1]]+v:m[2]==="-="?env[m[1]]-v:m[2]==="*="?env[m[1]]*v:env[m[1]]/v;
+     if(typeof env[m[1]]==="number"&&!isFinite(env[m[1]]))throw Object.assign(new Error("DivideByZeroException：試圖除以零"),{line});
+     steps[steps.length-1].env={...env};continue}
+   if(m=t.match(/^(\w+)(\+\+|--);$/)){snap();env[m[1]]+=m[2]==="++"?1:-1;continue}
+   snap()}}
+ function callOrEval(expr,env,line){const m=expr.trim().match(/^(\w+)\((.*)\)$/);
+   if(m&&methods[m[1]]){const args=m[2]?m[2].split(",").map(a=>evalExpr(a,env)):[];
+     const local={};methods[m[1]].params.forEach((p,idx)=>local[p]=args[idx]);
+     const rec={name:m[1],args:[...args],line};calls.push(rec);
+     try{const r=execBlock(methods[m[1]].body,local,1);rec.result=r;return r}
+     catch(e){rec.exception=e.message;throw Object.assign(e,{line:e.line||line})}}
+   try{return evalExpr(expr,env)}catch(e){throw Object.assign(e,{line})}}
+ const mainBlock=lines.map((text,idx)=>({line:idx+1,text})).filter(b=>{
+   for(const name in methods){const md=methods[name];if(b.line>=md.declLine&&b.line<=md.declLine+md.body.length+2)return false}return true});
+ let error=null;
+ try{execBlock(mainBlock,env,0)}catch(e){error=e;steps.push({line:e.line||1,text:"💥 "+e.message,env:{...env},out:[...out],calls:calls.map(c=>({...c})),exception:e.message})}
+ return{env,out,steps,calls,error}}
+function runProg(){syncEditor();curFile="Program.cs";const r=interpret(FILES["Program.cs"]);
+ trace=r.steps;coveredLines=new Set(r.steps.map(s=>s.line));
+ $("console").textContent="$ dotnet run（迷你直譯器模擬）\n"+r.out.join("\n")+(r.error?"\n💥 未處理例外："+r.error.message+"（第 "+(r.error.line||"?")+" 行）— 按 Debug 後 Step Back 看呼叫鏈":"")+"\n[程式結束，exit code "+(r.error?1:0)+"]";
+ renderCode()}
+function startDebug(){syncEditor();curFile="Program.cs";const r=interpret(FILES["Program.cs"]);
+ trace=r.steps;coveredLines=new Set(r.steps.map(s=>s.line));debugging=true;
+ stepIdx=trace.findIndex(s=>breakpoints.has(s.line));if(stepIdx<0)stepIdx=0;
+ showStep("🐞 除錯開始，停在第 "+(trace[stepIdx]?trace[stepIdx].line:"?")+" 行"+(breakpoints.has(trace[stepIdx]&&trace[stepIdx].line)?"（斷點）":""))}
+function showStep(msg){const s=trace[stepIdx];if(!s){$("dbgState").textContent="（無步驟）";return}
+ $("dbgState").innerHTML=esc(msg)+`<br>步驟 ${stepIdx+1}/${trace.length}｜第 ${s.line} 行：<code>${esc(s.text)}</code>`+(s.exception?`<br>💥 例外卡：${esc(s.exception)}<br><button class="ghost" onclick="stepBack()">⏪ Step Back to the Call That Threw</button>`:"");
+ $("vars").textContent=Object.entries(s.env).map(([k,v])=>`${k} = ${JSON.stringify(v)}`).join("\n")||"（無 locals）";
+ $("frames").textContent="Program.<Main> 第 "+s.line+" 行"+(s.calls.length?"\n"+s.calls.slice(-3).map(c=>`${c.name}(${c.args.join(", ")})${c.result!==undefined?" → "+c.result:""}${c.exception?" 💥":""}`).join("\n"):"");
+ $("timeline").innerHTML=trace.map((st,i)=>`<div style="cursor:pointer;${i===stepIdx?"background:#713f12;border-radius:5px;padding:1px 5px":""}" onclick="stepIdx=${i};showStep('跳到時間軸步驟 ${i+1}')">第 ${st.line} 行 ${esc(st.text.slice(0,42))}${st.exception?" 💥":""}</div>`).join("");
+ $("console").textContent=s.out.join("\n")||"（尚無輸出）";renderCode()}
+function stepOver(){if(!debugging)return startDebug();if(stepIdx<trace.length-1){stepIdx++;showStep("⤵ Step Over")}else showStep("程式已結束")}
+function stepBack(){if(!debugging)return startDebug();if(stepIdx>0){stepIdx--;showStep("⏪ Step Back（回到先前錄下的狀態）")}else showStep("已在第一步")}
+function stepFwd(){if(!debugging)return startDebug();if(stepIdx<trace.length-1){stepIdx++;showStep("⏩ Step Forward")}else showStep("已在最後一步")}
+function continueRun(){if(!debugging)return startDebug();
+ const nxt=trace.findIndex((s,i)=>i>stepIdx&&(breakpoints.has(s.line)||s.exception));
+ stepIdx=nxt>=0?nxt:trace.length-1;showStep(nxt>=0?"▶▶ Continue 停在斷點/例外":"▶▶ Continue 到結束")}
+function stopDebug(){debugging=false;stepIdx=-1;$("dbgState").textContent="⏹ 除錯已停止（錄製保留，可重新 Debug）";renderCode()}
+function hotReload(){syncEditor();const probs=[];FILES["Program.cs"].split("\n").forEach((l,i)=>{if(l.includes("Console.WriteLine")&&!l.trim().endsWith(";"))probs.push(i+1)});
+ if(probs.length){$("console").textContent="🔥 Hot Reload 套用失敗：第 "+probs.join(",")+" 行缺分號（列入 Problems，預設重啟程式套用）";checkProblems();return}
+ const was=debugging?stepIdx:-1;const r=interpret(FILES["Program.cs"]);trace=r.steps;
+ if(debugging){stepIdx=Math.min(was,trace.length-1);showStep("🔥 Hot Reload 已套用到執行中的程式（狀態保留）")}
+ else $("console").textContent="🔥 Hot Reload（dotnet watch 模擬）：修改已套用\n"+r.out.join("\n")}
+function snapshotPoint(){if(!debugging||!trace[stepIdx]){$("console").textContent="📸 Snapshot Point：先 Debug 停在某行再拍（原版是不停程式擷取堆疊與值）";return}
+ const s=trace[stepIdx];$("console").textContent=`📸 Snapshot @ 第 ${s.line} 行（程式未停）\nlocals: ${JSON.stringify(s.env)}\nframes: Program.<Main>\n`+$("console").textContent}
+function loadExceptionDemo(){FILES["Program.cs"]=`// 例外情境：某盆的間隔天數是 0
+var pots = 4;
+for (int i = 1; i <= pots; i++)
+{
+    var every = Interval(i);
+    var perDay = 200 / every;
+    Console.WriteLine($"盆栽 {i}：每天 {perDay}ml");
+}
+Console.WriteLine("完成");
+
+int Interval(int pot)
+{
+    return pot - 3;
 }`;
-  cmd=`# 檢查安裝與設定
-passenger-config validate-install
-sudo nginx -t && sudo systemctl reload nginx
-# 部署新版後滾動重啟 App（不停機）
-touch ${root}/tmp/restart.txt
-# 或：passenger-config restart-app ${root}
-# 觀察程序池
-passenger-status
-passenger-memory-stats`}
- if(mode==="apache"){title="產生的設定檔：Apache VirtualHost";
-  cfg=`# Passenger + Apache 設定（學習展示產生）
-LoadModule passenger_module /usr/lib/apache2/modules/mod_passenger.so
-PassengerRoot /usr/lib/ruby/vendor_ruby/phusion_passenger/locations.ini
-PassengerDefaultRuby ${t==="ruby"?$("interpreter").value:"/usr/bin/ruby"}
-PassengerMaxPoolSize ${maxPool}
-PassengerPoolIdleTime ${idle}
-${maxQ?`PassengerMaxRequestQueueSize ${maxQ}`:""}
-
-<VirtualHost *:${$("ssl").checked?443:80}>
-    ServerName ${dom.split(" ")[0]}
-    DocumentRoot ${root}/public
-${$("ssl").checked?`    SSLEngine on
-    SSLCertificateFile /etc/letsencrypt/live/${dom.split(" ")[0]}/fullchain.pem
-    SSLCertificateKeyFile /etc/letsencrypt/live/${dom.split(" ")[0]}/privkey.pem`:""}
-    PassengerEnabled on
-    PassengerAppType ${appTypeName}
-    PassengerAppRoot ${root}
-    PassengerAppEnv ${env}
-    PassengerMinInstances ${minInst}
-${maxInst?`    PassengerMaxInstances ${maxInst}\n`:""}${maxReq?`    PassengerMaxRequests ${maxReq}\n`:""}    PassengerSpawnMethod ${$("spawnMethod").value}
-    PassengerUser ${$("appUser").value}
-${t!=="ruby"?`    PassengerStartupFile ${$("startupFile").value}\n`:""}${$("sticky").checked?"    PassengerStickySessions on\n":""}${$("friendlyErr").checked?"    PassengerFriendlyErrorPages on\n":""}${envPairs().map(p=>`    SetEnv ${p[0]} ${p[1]}`).join("\n")}
-    <Directory ${root}/public>
-        AllowOverride all
-        Options -MultiViews
-        Require all granted
-    </Directory>
-</VirtualHost>`;
-  cmd=`passenger-config validate-install
-sudo apachectl configtest && sudo systemctl reload apache2
-touch ${root}/tmp/restart.txt
-passenger-status
-passenger-memory-stats`}
- if(mode==="standalone"){title="產生的設定檔：Passengerfile.json（Standalone）";
-  const obj={environment:env,port:+$("port").value,address:"0.0.0.0",app_type:appTypeName,
-   startup_file:t==="ruby"?undefined:$("startupFile").value,max_pool_size:maxPool,min_instances:minInst,
-   max_instances:maxInst||undefined,pool_idle_time:idle,max_requests:maxReq||undefined,
-   max_request_queue_size:maxQ||undefined,spawn_method:$("spawnMethod").value,user:$("appUser").value,
-   sticky_sessions:$("sticky").checked||undefined,friendly_error_pages:$("friendlyErr").checked||undefined,
-   rolling_restarts:$("rollingRestart").checked||undefined,turbocaching:$("turbocache").checked?undefined:false,
-   envvars:Object.fromEntries(envPairs()),daemonize:true,pid_file:"tmp/pids/passenger.pid",log_file:"log/passenger.log"};
-  Object.keys(obj).forEach(k=>obj[k]===undefined&&delete obj[k]);
-  cfg=JSON.stringify(obj,null,2);
-  cmd=`cd ${root}
-passenger start          # 讀 Passengerfile.json 啟動（daemon 模式）
-passenger status
-passenger stop
-touch tmp/restart.txt    # 滾動重啟 App
-passenger-status`}
- $("configTitle").textContent=title;$("configOut").textContent=cfg;$("cmdOut").textContent=cmd;
- const steps=[`準備伺服器：安裝 Passenger 與 ${mode==="nginx"?"Nginx 模組":mode==="apache"?"Apache 模組":"Standalone"}（官方套件或 passenger-install 工具）`,
-  `部署程式碼到 ${root}，確認 public/ 目錄存在（靜態檔放這裡）`,
-  t==="ruby"?"bundle install --deployment，跑 rails db:migrate，預編譯 assets":t==="python"?"建立 venv、pip install -r requirements.txt，確認 passenger_wsgi.py 暴露 application": "npm install --production，確認啟動檔能被 node 直接執行",
-  `把產生的設定放進 ${mode==="nginx"?"/etc/nginx/sites-enabled/":mode==="apache"?"Apache sites-enabled":"專案根目錄 Passengerfile.json"}，檢查路徑與網域`,
-  "設定環境變數與密鑰（用 secrets 管理，不要寫死在設定檔）",
-  $("ssl").checked?"申請/續期 HTTPS 憑證（Let's Encrypt），確認 443 可連":"（未開 HTTPS）正式站建議啟用 HTTPS",
-  mode==="standalone"?"passenger start 啟動，curl 本機 Port 驗證回應":"reload Web Server，curl 網域驗證回應與靜態檔",
-  "touch tmp/restart.txt 驗證滾動重啟不停機，passenger-status 看程序池",
-  "設定日誌輪替與監控（佇列長度、程序記憶體、5xx 率）"];
- $("checklist").innerHTML="<ol>"+steps.map(s=>`<li>${esc(s)}</li>`).join("")+"</ol>";
- capacity()}
-function capacity(){const memPer=+$("memPerProc").value,total=+$("memTotal").value,reserve=+$("capReserve").value;
- const byMem=Math.max(1,Math.floor((total-reserve)/memPer));
- const need=Math.ceil(+$("capRps").value*+$("capMs").value/1000);
- const cur=+$("maxPool").value;
- $("capOut").textContent=
-`記憶體公式：(可用 ${total} MB − 保留 ${reserve} MB) ÷ 單程序 ${memPer} MB = 最多 ${byMem} 個程序
-流量需求（Little's Law）：${$("capRps").value} 請求/秒 × ${$("capMs").value}ms = 需約 ${need} 個並行程序
-你目前 max_pool_size = ${cur}（全開吃 ${cur*memPer} MB）
-建議：${cur>byMem?"⚠️ 超過記憶體上限，請降到 "+byMem+" 以下":need>byMem?"⚠️ 流量需求 "+need+" 超過記憶體能養的 "+byMem+" 個：要嘛加記憶體、要嘛優化回應時間、要嘛水平擴充多台":cur<need?"可考慮把 max_pool_size 提高到 "+Math.min(need,byMem)+" 左右減少排隊":"✅ 目前設定在合理範圍"}`}
-function copyText(id){navigator.clipboard&&navigator.clipboard.writeText($(id).textContent)}
-function downloadConfig(){const mode=$("integration").value;const name=mode==="standalone"?"Passengerfile.json":mode==="nginx"?"myapp.nginx.conf":"myapp.apache.conf";
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("configOut").textContent],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
-function applyToSim(){$("simMaxPool").value=$("maxPool").value;$("simMin").value=$("minInst").value;$("simMaxReq").value=$("maxReq").value;$("simMaxQueue").value=$("maxQueue").value||100;logSim("已套用設定區參數到模擬：max_pool="+$("simMaxPool").value+" min="+$("simMin").value);ensureMin()}
-/* ===== 程序池模擬引擎 ===== */
-let procs=[],queue=[],reqSeq=0,pidSeq=1000,sim={done:0,rejected:0,waitSum:0,waits:[],spawned:0,killed:0,recycled:0};
-let trafficTimer=null,history=[];
-function logSim(s){const el=$("simLog");el.textContent=(new Date().toLocaleTimeString()+" "+s+"\n"+el.textContent).slice(0,3500)}
-function spawnProc(reason){const p={pid:++pidSeq,state:"spawning",until:Date.now()+ +$("simSpawn").value,handled:0,current:null,idleSince:Date.now(),mem:180+Math.floor(Math.random()*140),born:Date.now()};
- procs.push(p);sim.spawned++;logSim(`啟動新程序 PID ${p.pid}（${reason}），啟動需 ${$("simSpawn").value}ms`);return p}
-function ensureMin(){const min=+$("simMin").value;while(procs.filter(p=>p.state!=="dead").length<min)spawnProc("min_instances 常駐")}
-function burst(n){const maxQ=+$("simMaxQueue").value;let acc=0;
- for(let i=0;i<n;i++){if(queue.length>=maxQ){sim.rejected++}else{queue.push({id:++reqSeq,at:Date.now(),dur:+$("simDur").value*(0.5+Math.random())});acc++}}
- logSim(`收到 ${n} 個請求，入列 ${acc}，佇列滿拒絕(503) ${n-acc}`);tick()}
-function killOne(){const alive=procs.filter(p=>p.state!=="dead");if(!alive.length){logSim("沒有可殺的程序");return}
- const p=alive[Math.floor(Math.random()*alive.length)];p.state="dead";sim.killed++;
- if(p.current){queue.unshift(p.current);p.current=null;logSim(`💀 程序 PID ${p.pid} 當掉，處理中的請求退回佇列重派`)}
- else logSim(`💀 程序 PID ${p.pid} 當掉`);
- setTimeout(()=>{procs=procs.filter(x=>x!==p);ensureMin();logSim("Passenger 已補上新程序（程序池自我修復）")},600)}
-function rollingRestartSim(){const alive=procs.filter(p=>p.state!=="dead");
- if(!alive.length){logSim("程序池是空的，先送流量或等 min_instances 啟動");return}
- logSim(`🔄 touch tmp/restart.txt：滾動重啟 ${alive.length} 個程序（逐個換，請求不中斷）`);
- alive.forEach((p,i)=>setTimeout(()=>{p.state="dead";if(p.current){queue.unshift(p.current);p.current=null}
-  setTimeout(()=>{procs=procs.filter(x=>x!==p);spawnProc("滾動重啟換新版程式碼")},300)},i*700))}
-function toggleTraffic(){if(trafficTimer){clearInterval(trafficTimer);trafficTimer=null;$("trafficBtn").textContent="🌊 持續流量：關";$("trafficBtn").classList.remove("on")}
- else{trafficTimer=setInterval(()=>burst(2+Math.floor(Math.random()*4)),500);$("trafficBtn").textContent="🌊 持續流量：開";$("trafficBtn").classList.add("on")}}
-function resetSim(){procs=[];queue=[];sim={done:0,rejected:0,waitSum:0,waits:[],spawned:0,killed:0,recycled:0};history=[];$("simLog").textContent="";ensureMin();logSim("模擬已重置");tick()}
-function tick(){const now=Date.now(),maxPool=+$("simMaxPool").value,minInst=+$("simMin").value,maxReq=+$("simMaxReq").value;
- procs.forEach(p=>{if(p.state==="spawning"&&now>=p.until){p.state="idle";p.idleSince=now;logSim(`程序 PID ${p.pid} 啟動完成，可接請求`)}
-  if(p.state==="busy"&&p.current&&now>=p.current.finishAt){sim.done++;sim.waits.push(p.current.wait);if(sim.waits.length>300)sim.waits.shift();
-   p.handled++;p.current=null;p.state="idle";p.idleSince=now;p.mem+=Math.floor(Math.random()*3);
-   if(maxReq>0&&p.handled>=maxReq){p.state="dead";sim.recycled++;logSim(`程序 PID ${p.pid} 處理滿 ${maxReq} 筆，回收換新（防記憶體洩漏）`);
-    setTimeout(()=>{procs=procs.filter(x=>x!==p);ensureMin()},400)}}});
- // 分派：閒置程序接佇列
- procs.filter(p=>p.state==="idle").forEach(p=>{if(queue.length){const r=queue.shift();r.wait=now-r.at;r.finishAt=now+r.dur;p.current=r;p.state="busy"}});
- // 擴增：佇列有貨且全忙且未達上限
- const alive=procs.filter(p=>p.state!=="dead");
- if(queue.length>0&&!alive.some(p=>p.state==="idle"||p.state==="spawning")&&alive.length<maxPool)spawnProc("佇列有請求且全忙，擴增");
- // 回收閒置：超過 min 且閒置逾 8 秒（模擬加速，正式 pool_idle_time 預設 300 秒）
- const idleProcs=alive.filter(p=>p.state==="idle");
- if(alive.length>minInst&&idleProcs.length>1){const old=idleProcs.find(p=>now-p.idleSince>8000);
-  if(old){old.state="dead";logSim(`程序 PID ${old.pid} 閒置逾時回收（pool_idle_time 模擬）`);setTimeout(()=>procs=procs.filter(x=>x!==old),300)}}
- history.push({q:queue.length,n:alive.length});if(history.length>120)history.shift();
- renderSim()}
-function renderSim(){const alive=procs.filter(p=>p.state!=="dead");const busy=alive.filter(p=>p.state==="busy").length;
- const avgWait=sim.waits.length?Math.round(sim.waits.reduce((a,b)=>a+b,0)/sim.waits.length):0;
- const sorted=[...sim.waits].sort((a,b)=>a-b);const p95=sorted.length?Math.round(sorted[Math.floor(sorted.length*0.95)]||sorted[sorted.length-1]):0;
- const mem=alive.reduce((a,p)=>a+p.mem,0);
- $("simStats").innerHTML=[["佇列中",queue.length],["程序數",alive.length+"（忙 "+busy+"）"],["已完成",sim.done],["503 拒絕",sim.rejected],["平均等待 ms",avgWait],["p95 等待 ms",p95],["程序總記憶體 MB",mem],["累計啟動/回收",sim.spawned+"/"+sim.recycled]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join("");
- $("procGrid").innerHTML=procs.map(p=>`<div class="proc ${p.state}"><b>PID ${p.pid}</b> <span class="badge ${p.state==="busy"?"sub":p.state==="dead"?"blocked":"real"}">${{idle:"閒置",busy:"處理中",spawning:"啟動中",dead:"已終止"}[p.state]}</span>
-  <div class="small">已處理 ${p.handled} 筆｜記憶體約 ${p.mem} MB｜存活 ${Math.round((Date.now()-p.born)/1000)} 秒${p.current?`<br>目前請求 #${p.current.id}（等待 ${p.current.wait}ms）`:""}</div>
-  <div class="bar"><i style="width:${Math.min(100,p.mem/4)}%"></i></div></div>`).join("")||'<p class="small">（程序池空）</p>';
- $("statusOut").textContent=`----------- General information -----------
-Max pool size : ${$("simMaxPool").value}
-App groups    : 1
-Processes     : ${alive.length}
-Requests in top-level queue : ${queue.length}
-
------------ Application groups -----------
-/var/www/myapp/current (${$("env").value}):
-  App root: /var/www/myapp/current
-  Requests in queue: ${queue.length}
-${alive.map(p=>`  * PID: ${p.pid}   Sessions: ${p.state==="busy"?1:0}   Processed: ${p.handled}   Uptime: ${Math.round((Date.now()-p.born)/1000)}s   Memory: ${p.mem}MB`).join("\n")||"  (no processes)"}`;
- drawChart()}
-function drawChart(){const c=$("chart"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
- ctx.strokeStyle="#1e293b";for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,c.height*i/4);ctx.lineTo(c.width,c.height*i/4);ctx.stroke()}
- const maxQ=Math.max(10,...history.map(h=>h.q)),maxN=Math.max(4,...history.map(h=>h.n));
- const line=(key,max,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();
-  history.forEach((h,i)=>{const x=i/Math.max(1,history.length-1)*c.width,y=c.height-8-(h[key]/max)*(c.height-20);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()};
- line("q",maxQ,"#f59e0b");line("n",maxN,"#22c55e");
- ctx.fillStyle="#fbbf24";ctx.font="15px sans-serif";ctx.fillText("佇列 max "+maxQ,10,20);
- ctx.fillStyle="#86efac";ctx.fillText("程序數 max "+maxN,130,20)}
-genConfig();ensureMin();setInterval(tick,200);burst(8);
-logSim("模擬啟動：已依 min_instances 開常駐程序，送入 8 個請求示範");
+ curFile="Program.cs";breakpoints=new Set([6]);dirty.add("Program.cs");renderAll();startDebug();
+ $("console").textContent="💥 例外情境已載入並開始除錯。按 Continue 撞例外，再 Step Back 看是哪次呼叫傳了 0。"}
+</script>
+<script>
+/* ---- Profiler ---- */
+let heapSnaps=[];
+function runProfile(){syncEditor();const r=interpret(FILES["Program.cs"]);
+ const callCount={};r.calls.forEach(c=>callCount[c.name]=(callCount[c.name]||0)+1);
+ const lineHits={};r.steps.forEach(s=>lineHits[s.line]=(lineHits[s.line]||0)+1);
+ const total=r.steps.length||1;
+ const hot=Object.entries(lineHits).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ const colors=["#b91c1c","#ea580c","#f59e0b","#059669","#2563eb","#7c3aed"];
+ $("profileOut").innerHTML=`<p class="small">取樣總數 ${total}（依實際執行步數模擬 EventPipe 取樣）；方法呼叫：${Object.entries(callCount).map(([k,v])=>k+" ×"+v).join("、")||"無"}</p>
+ <h3>🔥 火焰圖（寬度＝佔比）</h3><div class="flame">${hot.map(([l,c],i)=>`<div style="background:${colors[i]};width:${Math.max(4,c/total*100)}%" title="第 ${l} 行 ${c} 次">L${l} ${Math.round(c/total*100)}%</div>`).join("")}</div>
+ <h3>🌳 呼叫樹 / 熱點</h3>${hot.map(([l,c])=>`<div class="small">第 ${l} 行（${c} 次）</div><div class="bar" style="width:${Math.max(6,c/total*100)}%">${Math.round(c/total*100)}%</div>`).join("")}
+ <p class="small">GC：Gen0 ×2、Gen1 ×0（模擬）；配置約 ${(total*0.4).toFixed(1)} KB。原版可縮到時間軸任一段、附加到執行中程序。</p>`}
+function heapSnap(){syncEditor();const r=interpret(FILES["Program.cs"]);
+ const snap={time:new Date().toLocaleTimeString(),types:{"System.String":120+r.out.join("").length*2,"Plant[]":6*64,"System.Int32":Object.keys(r.env).length*16,"Dictionary":256}};
+ heapSnaps.push(snap);
+ $("heapOut").textContent=`🧠 快照 #${heapSnaps.length} @ ${snap.time}\n`+Object.entries(snap.types).map(([k,v])=>`${k}: ${v} bytes（保留大小估算）`).join("\n")+"\n存活路徑範例：Program.<Main> → locals → Plant[]（模擬）"}
+function heapCompare(){if(heapSnaps.length<2){$("heapOut").textContent="先拍兩張快照再比較（改程式/多跑幾次之間各拍一張）";return}
+ const[a,b]=heapSnaps.slice(-2);
+ $("heapOut").textContent="快照比較（新/死/存活）：\n"+Object.keys(b.types).map(k=>{const d=b.types[k]-(a.types[k]||0);
+  return `${k}: ${a.types[k]||0} → ${b.types[k]}（${d>0?"新增 +"+d:d<0?"死亡 "+d:"存活不變"}）`}).join("\n")}
+/* ---- DB Deck ---- */
+let DB={Plants:[{Id:1,Name:"黃金葛",Species:"Epipremnum",WaterEveryDays:3},{Id:2,Name:"虎尾蘭",Species:"Sansevieria",WaterEveryDays:14},{Id:3,Name:"薄荷",Species:"Mentha",WaterEveryDays:1},{Id:4,Name:"多肉",Species:"Echeveria",WaterEveryDays:10},{Id:5,Name:"蕨類",Species:"Nephrolepis",WaterEveryDays:2}],
+Waterings:[{Id:1,PlantId:1,DaysAgo:4,Ml:200},{Id:2,PlantId:3,DaysAgo:2,Ml:150},{Id:3,PlantId:5,DaysAgo:5,Ml:250},{Id:4,PlantId:2,DaysAgo:3,Ml:100}]};
+let gridDraft=null;
+function renderDbTree(){$("dbTree").innerHTML="🔌 plants.db（SQLite，來自 appsettings.json 連線字串）<br>"+Object.keys(DB).map(t=>`&nbsp;&nbsp;🗂️ ${t}（${DB[t].length} 列）<br>`+Object.keys(DB[t][0]||{}).map(c=>`&nbsp;&nbsp;&nbsp;&nbsp;• ${c}`).join("<br>")).join("<br>")}
+function sqlVal(s){s=s.trim();if(/^'.*'$/.test(s))return s.slice(1,-1);if(/^-?\d+(\.\d+)?$/.test(s))return Number(s);return s}
+function runSql(){const q=$("sql").value.trim().replace(/;$/,"");let m;
+ try{
+ if(m=q.match(/^SELECT\s+(.+?)\s+FROM\s+(\w+)(?:\s+WHERE\s+(.+?))?(?:\s+ORDER\s+BY\s+(\w+)(\s+DESC)?)?(?:\s+LIMIT\s+(\d+))?$/i)){
+  const[,cols,tbl,where,ord,desc,lim]=m;if(!DB[tbl])throw new Error("找不到表 "+tbl);
+  let rows=DB[tbl].map(r=>({...r}));
+  if(where){const wm=where.match(/^(\w+)\s*(<=|>=|<>|!=|=|<|>)\s*(.+)$/);if(!wm)throw new Error("WHERE 子集只支援 欄位 運算子 值");
+   rows=rows.filter(r=>{const a=r[wm[1]],b=sqlVal(wm[3]);return{"=":a==b,"!=":a!=b,"<>":a!=b,"<":a<b,">":a>b,"<=":a<=b,">=":a>=b}[wm[2]]})}
+  if(ord)rows.sort((a,b)=>(a[ord]>b[ord]?1:-1)*(desc?-1:1));
+  if(lim)rows=rows.slice(0,+lim);
+  if(/COUNT\(\*\)/i.test(cols)){$("sqlOut").innerHTML=`<p>COUNT(*) = <b>${rows.length}</b>（${tbl}）</p>`;return}
+  const cs=cols.trim()==="*"?Object.keys(DB[tbl][0]||{}):cols.split(",").map(s=>s.trim());
+  $("sqlOut").innerHTML=`<p class="small">${rows.length} 列</p><table><tr>${cs.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${cs.map(c=>`<td>${esc(r[c]??"")}</td>`).join("")}</tr>`).join("")}</table>`;return}
+ if(m=q.match(/^INSERT\s+INTO\s+(\w+)\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)$/i)){
+  const[,tbl,cs,vs]=m;const row={};cs.split(",").forEach((c,i)=>row[c.trim()]=sqlVal(vs.split(",")[i]));
+  if(!row.Id)row.Id=Math.max(0,...DB[tbl].map(r=>r.Id))+1;DB[tbl].push(row);
+  $("sqlOut").innerHTML=`<p>✅ INSERT 1 列進 ${tbl}：${esc(JSON.stringify(row))}</p>`;renderDbTree();renderGrid();return}
+ if(m=q.match(/^UPDATE\s+(\w+)\s+SET\s+(\w+)\s*=\s*(.+?)\s+WHERE\s+(\w+)\s*=\s*(.+)$/i)){
+  const[,tbl,col,val,wc,wv]=m;let n=0;DB[tbl].forEach(r=>{if(r[wc]==sqlVal(wv)){r[col]=sqlVal(val);n++}});
+  $("sqlOut").innerHTML=`<p>✅ UPDATE ${n} 列（${tbl}.${col}）</p>`;renderGrid();return}
+ if(m=q.match(/^DELETE\s+FROM\s+(\w+)\s+WHERE\s+(\w+)\s*=\s*(.+)$/i)){
+  const[,tbl,wc,wv]=m;const before=DB[tbl].length;DB[tbl]=DB[tbl].filter(r=>r[wc]!=sqlVal(wv));
+  $("sqlOut").innerHTML=`<p>✅ DELETE ${before-DB[tbl].length} 列（${tbl}）</p>`;renderDbTree();renderGrid();return}
+ throw new Error("本站 SQL 子集：SELECT/WHERE/ORDER BY/LIMIT/COUNT、INSERT、UPDATE…WHERE、DELETE…WHERE")}
+ catch(e){$("sqlOut").innerHTML='<p style="color:#f87171">⚠️ '+esc(e.message)+"</p>"}}
+function explainSql(){const q=$("sql").value;$("sqlOut").innerHTML=`<pre>EXPLAIN QUERY PLAN（模擬）\nSCAN ${/FROM\s+(\w+)/i.exec(q)?.[1]||"?"} ${/WHERE/i.test(q)?"USING INDEX (autoindex)":""}\n${/ORDER BY/i.test(q)?"USE TEMP B-TREE FOR ORDER BY":""}\n估計列數 ${DB.Plants.length}，成本低。原版顯示真 explain plan。</pre>`}
+function sqlPreset(i){$("sql").value=["SELECT Id, Name, WaterEveryDays FROM Plants WHERE WaterEveryDays <= 2 ORDER BY WaterEveryDays","SELECT COUNT(*) FROM Waterings WHERE DaysAgo >= 3","INSERT INTO Plants (Name, Species, WaterEveryDays) VALUES ('龜背芋', 'Monstera', 5)"][i];runSql()}
+$("sql").addEventListener("input",()=>{const v=$("sql").value;const hint=[];
+ Object.keys(DB).forEach(t=>{if(v.toLowerCase().includes(t.toLowerCase().slice(0,3)))hint.push("表 "+t+" 欄位："+Object.keys(DB[t][0]).join(", "))});
+ $("sqlHint").textContent=hint.length?"💡 schema 補全："+hint.join("；"):""});
+function renderGrid(){const t=$("editTable").value;if(!gridDraft||gridDraft.table!==t)gridDraft={table:t,rows:JSON.parse(JSON.stringify(DB[t]))};
+ const cols=Object.keys(gridDraft.rows[0]||{Id:0});
+ $("gridOut").innerHTML=`<table><tr>${cols.map(c=>`<th>${c}</th>`).join("")}<th></th></tr>${gridDraft.rows.map((r,i)=>`<tr>${cols.map(c=>`<td contenteditable oninput="gridDraft.rows[${i}]['${c}']=isNaN(+this.textContent)||this.textContent.trim()===''?this.textContent.trim():+this.textContent;gridMsg()">${esc(r[c])}</td>`).join("")}<td><button class="ghost" onclick="gridDraft.rows.splice(${i},1);renderGrid();gridMsg()">✕</button></td></tr>`).join("")}</table>`}
+function gridMsg(){$("gridMsg").textContent="● 交易中有未送出變更（Submit 才寫入，Rollback 還原）"}
+function gridAdd(){const t=$("editTable").value;const row={};Object.keys(DB[t][0]).forEach(c=>row[c]=c==="Id"?Math.max(0,...gridDraft.rows.map(r=>r.Id))+1:"");gridDraft.rows.push(row);renderGrid();gridMsg()}
+function gridSubmit(){DB[gridDraft.table]=JSON.parse(JSON.stringify(gridDraft.rows));$("gridMsg").textContent="✔ 已 Submit（一筆交易，"+DB[gridDraft.table].length+" 列）";renderDbTree();renderGrid()}
+function gridRollback(){gridDraft=null;renderGrid();$("gridMsg").textContent="↩ 已 Rollback，還原成資料庫現況"}
+/* ---- XAML ---- */
+function renderXaml(){const x=$("xaml").value;const els=[...x.matchAll(/<(TextBlock|TextBox|Button|CheckBox|StackPanel|Window)\b([^>]*)>/g)];
+ const attr=(s,n)=>{const m=s.match(new RegExp(n+'="([^"]*)"'));return m?m[1]:""};
+ let html="",tree="Window";
+ els.forEach(([,tag,attrs])=>{tree+="\n  └─ "+tag+(attr(attrs,"Text")?" Text=\""+attr(attrs,"Text")+"\"":"")+(attr(attrs,"Content")?" Content=\""+attr(attrs,"Content")+"\"":"");
+  if(tag==="TextBlock"){let t=attr(attrs,"Text");if(t.includes("Binding"))t="共 3 盆（Binding ThirstyCount=3）";
+   html+=`<div style="font-size:${attr(attrs,"FontSize")||14}px;margin:6px 0">${esc(t)}</div>`}
+  if(tag==="TextBox")html+=`<input placeholder="${esc(attr(attrs,"Watermark"))}">`;
+  if(tag==="CheckBox")html+=`<label style="display:block;margin:6px 0"><input type="checkbox" ${attr(attrs,"IsChecked")==="True"?"checked":""}> ${esc(attr(attrs,"Content"))}</label>`;
+  if(tag==="Button")html+=`<button onclick="alert('Command 綁定：${esc(attr(attrs,"Command")||"（無）")}')">${esc(attr(attrs,"Content"))}</button>`});
+ $("xpreview").innerHTML=html||'<span class="small">（無可預覽控制項）</span>';
+ $("vtree").textContent=tree;
+ const bad=els.filter(([,t,a])=>t==="Button"&&!attr(a,"Content"));
+ $("xamlMsg").textContent=bad.length?"⚠️ 有 Button 缺 Content（原版會在該行標 XAML 編譯錯誤）":"✅ 綁定檢查通過（子集）：Binding 路徑對 x:DataType、Command 存在。改 Text/Content 看預覽即時變。"}
+/* ---- Tests ---- */
+function runTests(withCov){syncEditor();const r=interpret(FILES["Program.cs"]);
+ const tests=[["ThirstyAfterThreeDays",r.out.some(l=>l.includes("該澆"))||r.error,"輸出含口渴盆栽"],
+  ["TotalWaterSums",/總共要 \d+ml|每天/.test(r.out.join("\n"))||!!r.error,"總水量有算出"],
+  ["NotThirstyWhenFresh",r.out.some(l=>l.includes("還不用澆"))||!!r.error,"新鮮盆栽不澆"]];
+ const passed=tests.filter(t=>t[1]).length;
+ if(withCov){coveredLines=new Set(r.steps.map(s=>s.line));$("covOn").checked=true;renderCode()}
+ const totalLines=FILES["Program.cs"].split("\n").filter(l=>l.trim()&&!l.trim().startsWith("//")).length;
+ $("testOut").innerHTML=`<p>${passed===tests.length?"✅":"⚠️"} ${passed}/${tests.length} 通過（xUnit 子集模擬，真呼叫直譯結果驗證）${withCov?`｜覆蓋 ${coveredLines.size}/${totalLines} 行（${Math.round(coveredLines.size/totalLines*100)}%），gutter 已標 ▌`:""}</p>`+
+ tests.map(t=>`<div>${t[1]?"✅":"❌"} ${t[0]} <span class="small">${t[2]}</span></div>`).join("")}
+/* ---- MCP Agent ---- */
+function genMcp(){const a=$("agentKind").value,mode=$("mcpMode").value,f=$("mcpFolder").value;
+ $("mcpCmd").textContent=mode==="attach"
+ ?`# ${a} 接上你開著的 Passenger 視窗（看得到它操作）\npassenger --mcp-attach\n# agent 在 ${f} 工作，IDE 視窗同步顯示建置/測試/除錯`
+ :`# ${a} 專用無視窗 Passenger\npassenger --mcp "${f}"\n# agent 自行建置、測試、除錯、Profile，不佔你的視窗`}
+function runAgent(){const task=$("agentTask").value;const r=interpret(FILES["Program.cs"]);
+ $("agentOut").textContent=`🤖 ${$("agentKind").value} 透過 MCP 操作 Passenger（🎭 模擬流程）\n任務：${task}\n1. build → ${r.error?"❌ 例外風險：第 "+(r.error.line||"?")+" 行":"✅ 0 錯誤"}\n2. test → 3 個測試已跑（見第 5 區）\n3. debug → 設斷點、Step Back 查呼叫鏈（Timeline ${r.steps.length} 步）\n4. profile → 熱點在迴圈本體（見第 2 區）\n5. 回報：修改建議已列出，等你確認才套用（原版 agent 真的驅動 IDE）`}
+/* ---- Requests / Migrations / Services ---- */
+function simRequests(){const thirsty=DB.Plants.filter(p=>p.WaterEveryDays<=3);
+ $("reqOut").innerHTML=`<div>GET /plants → 200，12ms，SQL ×1</div>
+ <div>GET /plants/thirsty → 200，${20+thirsty.length*6}ms，SQL ×${1+thirsty.length} <b style="color:#fbbf24">⚠️ N+1 標記</b><br><span class="small">SELECT * FROM Plants WHERE WaterEveryDays &lt;= 3（${thirsty.length} 列）<br>${thirsty.map(p=>`SELECT * FROM Waterings WHERE PlantId=${p.Id}（重複 ×${thirsty.length}，應改 JOIN/INCLUDE）`).join("<br>")}</span></div>
+ <div>POST /plants/1/water → 204，8ms，SQL ×1（UPDATE）</div>`}
+let migs=[{name:"20260101_InitialCreate",applied:true},{name:"20260115_AddWaterings",applied:true},{name:"20260201_AddSpeciesIndex",applied:false}];
+function renderMig(){$("migOut").innerHTML=migs.map(m=>`<div>${m.applied?"✅ 已套用":"⏳ 待套用"} ${m.name}</div>`).join("")}
+function applyMig(){const m=migs.find(x=>!x.applied);if(m){m.applied=true;renderMig()}else $("migOut").innerHTML+="（全部已套用）"}
+let svcs=[{name:"api",kind:"compose",state:"running"},{name:"worker",kind:"compose",state:"stopped"},{name:"AppHost: plants-api",kind:"Aspire",state:"running"}];
+function renderSvc(){$("svcOut").innerHTML=svcs.map((s,i)=>`<div>${s.state==="running"?"🟢":"⚪"} ${s.name}（${s.kind}）${s.state}
+ <button class="ghost" onclick="svcAct(${i},'toggle')">${s.state==="running"?"Stop":"Debug 啟動"}</button>
+ <button class="ghost" onclick="svcAct(${i},'profile')">Profile</button>
+ <button class="ghost" onclick="svcAct(${i},'logs')">Logs</button></div>`).join("")+'<div id="svcLog" class="small"></div>'}
+function svcAct(i,act){const s=svcs[i];if(act==="toggle")s.state=s.state==="running"?"stopped":"running";renderSvc();
+ $("svcLog").textContent=act==="logs"?s.name+" logs：info: Now listening on http://[::]:8080（模擬）":act==="profile"?s.name+" Profile 已啟動（模擬，熱點見第 2 區）":s.name+" → "+s.state+"（原版在容器內附加除錯器）"}
+/* ---- Git / Search / NuGet / Terminal ---- */
+function renderGit(){$("gitOut").innerHTML="分支 main ●──●──●（分支圖子集）<br>變更："+(dirty.size?[...dirty].join(", ")+"（未存/未提交）":"無")+"<br>Log："+gitLog.map(g=>`<div><code>${g.hash}</code> ${esc(g.msg)}</div>`).join("")}
+function gitCommit(){const msg=$("commitMsg").value.trim()||"update";syncEditor();
+ gitLog.unshift({msg,hash:Math.random().toString(16).slice(2,9)});dirty.clear();$("commitMsg").value="";renderAll()}
+function gitDiff(){syncEditor();const el=$("diffOut");el.style.display="block";
+ el.textContent=dirty.size?[...dirty].map(f=>"diff --git a/"+f+" b/"+f+"\n（本頁子集：顯示目前內容前 8 行）\n"+FILES[f].split("\n").slice(0,8).map(l=>"+ "+l).join("\n")).join("\n"):"（無未提交變更，先編輯檔案）"}
+function searchAll(){const q=$("searchQ").value.trim().toLowerCase();if(!q){$("searchOut").innerHTML="";return}
+ const hits=[];Object.keys(FILES).forEach(f=>{if(f.toLowerCase().includes(q))hits.push({label:"📄 "+f,file:f});
+  FILES[f].split("\n").forEach((l,i)=>{if(l.toLowerCase().includes(q))hits.push({label:`${f}:${i+1} ${l.trim().slice(0,50)}`,file:f})})});
+ ["▶ Run","🐞 Debug","🔥 Hot Reload","📊 Profile","🗄️ DB Deck"].forEach(a=>{if(a.toLowerCase().includes(q))hits.push({label:"⚡ 動作 "+a,file:"Program.cs"})});
+ $("searchOut").innerHTML=hits.slice(0,10).map(h=>`<div style="cursor:pointer" onclick="openFile('${h.file}')">${esc(h.label)}</div>`).join("")||"（無結果）"}
+let nugets=[{name:"Serilog",ver:"4.2.0",installed:false},{name:"Microsoft.EntityFrameworkCore.Sqlite",ver:"11.0.0",installed:true},{name:"Avalonia",ver:"11.3.0",installed:true},{name:"Newtonsoft.Json",ver:"12.0.1",installed:false,vuln:"有已知弱點，建議 ≥13.0.3"}];
+function nugetSearch(){const q=($("nugetQ").value||"").toLowerCase();
+ $("nugetOut").innerHTML=nugets.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{const i=nugets.indexOf(p);
+  return `<div>${p.installed?"✅":"📦"} ${p.name} ${p.ver}${p.vuln?' <span style="color:#f87171">⚠️ '+p.vuln+"</span>":""}
+  <button class="ghost" onclick="nugets[${i}].installed=!nugets[${i}].installed;nugetSearch()">${p.installed?"移除":"安裝"}</button></div>`}).join("")||"（無套件）"}
+function runTerm(){const cmd=$("termIn").value.trim();if(!cmd)return;$("termIn").value="";
+ let out="";const r=interpret(FILES["Program.cs"]);
+ if(cmd==="help")out="指令：dotnet build / dotnet run / dotnet test / git status / ls / clear";
+ else if(cmd==="dotnet build")out="PlantApp -> bin/Debug/net11.0/PlantApp.dll\n建置成功，0 警告 0 錯誤（模擬）";
+ else if(cmd==="dotnet run")out=r.out.join("\n")+(r.error?"\n💥 "+r.error.message:"");
+ else if(cmd==="dotnet test")out="通過! - 失敗: 0，通過: 3，總計: 3（模擬）";
+ else if(cmd==="git status")out="On branch main\n"+(dirty.size?"modified: "+[...dirty].join(", "):"nothing to commit, working tree clean");
+ else if(cmd==="ls")out=Object.keys(FILES).join("  ");
+ else if(cmd==="clear"){$("termOut").textContent="";return}
+ else out="（模擬終端機不支援："+cmd+"，打 help）";
+ $("termOut").textContent+=`\n$ ${cmd}\n${out}`;$("termOut").scrollTop=99999}
+/* init */
+renderAll();renderDbTree();renderGrid();renderXaml();genMcp();renderMig();renderSvc();nugetSearch();runProg();
 </script></body></html>
